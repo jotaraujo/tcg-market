@@ -1,5 +1,6 @@
-import SignUpForm from '@/components/auth/SignUpForm'
 import { Link } from '@tanstack/react-router'
+import OAuthButton from '@/components/auth/OAuthButton'
+import SignUpForm from '@/components/auth/SignUpForm'
 
 const SignUpPage = () => {
 	return (
@@ -12,6 +13,14 @@ const SignUpPage = () => {
 			</header>
 
 			<SignUpForm />
+
+			<div className='flex items-center gap-sm text-xs text-ink-2'>
+				<span className='h-px flex-1 bg-border' />
+				ou
+				<span className='h-px flex-1 bg-border' />
+			</div>
+
+			<OAuthButton />
 
 			<p className='text-sm text-ink-2'>
 				Já tem conta?{' '}
