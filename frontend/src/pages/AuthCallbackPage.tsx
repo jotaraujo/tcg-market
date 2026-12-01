@@ -79,7 +79,6 @@ const AuthCallbackPage = ({ redirect }: AuthCallbackPageProps) => {
 						pode já estar confirmado. Tente entrar com a sua senha.
 					</p>
 				</header>
-				{/* @ts-expect-error a rota /login só nasce no T8 */}
 				<Link to='/login' className='text-sm text-ink underline'>
 					Ir para o login
 				</Link>
