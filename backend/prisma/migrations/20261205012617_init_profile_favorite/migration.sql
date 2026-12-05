@@ -1,0 +1,27 @@
+-- CreateTable
+CREATE TABLE "Profile" (
+    "id" UUID NOT NULL,
+    "name" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "Profile_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "FavoriteCard" (
+    "id" SERIAL NOT NULL,
+    "userId" UUID NOT NULL,
+    "cardId" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "FavoriteCard_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateIndex
+CREATE INDEX "FavoriteCard_userId_idx" ON "FavoriteCard"("userId");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "FavoriteCard_userId_cardId_key" ON "FavoriteCard"("userId", "cardId");
+
+-- AddForeignKey
+ALTER TABLE "FavoriteCard" ADD CONSTRAINT "FavoriteCard_userId_fkey" FOREIGN KEY ("userId") REFERENCES "Profile"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1,0 +1,32 @@
+// Prisma só modela as tabelas do app (D2 = B). Grants, RLS, policies, trigger,
+// fila e cron ficam em supabase/migrations/. A URL do banco vem de prisma.config.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Perfil do app. O id é o id do usuário no Supabase Auth (sem default: vem do token).
+/// Sem FK para auth.users de propósito: o schema `auth` não entra no Prisma.
+model Profile {
+  id        String         @id @db.Uuid
+  name      String?
+  createdAt DateTime       @default(now())
+  favorites FavoriteCard[]
+}
+
+model FavoriteCard {
+  id        Int      @id @default(autoincrement())
+  userId    String   @db.Uuid
+  /// id da carta na YGOPRODECK, como string de dígitos (a rota /card/$id usa string).
+  cardId    String
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cardId])
+  @@index([userId])
+}
