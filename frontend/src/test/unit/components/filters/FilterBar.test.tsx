@@ -303,7 +303,8 @@ describe('FilterBar with extra sort options', () => {
 		await chooseOption(user, 'Ordenar por', 'ATK')
 
 		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('')
-		expect(onChange).toHaveBeenCalledWith({ sort: 'atk' })
+		// ATK começa pelo maior valor
+		expect(onChange).toHaveBeenCalledWith({ sort: 'atk', sortorder: 'desc' })
 	})
 
 	it('should clear both when "Padrão" is chosen', async () => {
@@ -429,13 +430,13 @@ describe('FilterBar with an extra filter', () => {
 
 	it('should clear the normal filters and the extra one together, keeping the sort', async () => {
 		const { user, onChange, onExtraChange } = setupFilter(
-			{ attribute: 'DARK', sort: 'atk' },
+			{ attribute: 'DARK', sort: 'atk', sortorder: 'asc' },
 			'b',
 		)
 
 		await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
 
-		expect(onChange).toHaveBeenCalledWith({ sort: 'atk' })
+		expect(onChange).toHaveBeenCalledWith({ sort: 'atk', sortorder: 'asc' })
 		expect(onExtraChange).toHaveBeenCalledWith('')
 	})
 

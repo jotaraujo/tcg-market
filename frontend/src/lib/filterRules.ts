@@ -1,7 +1,8 @@
 import type { CardRace, CardType } from '@/types/card'
 import { CARD_RACES } from '@/types/card'
-import type { SelectableFilters } from '@/types/filters'
+import type { SelectableFilters, SortField, SortOrder } from '@/types/filters'
 import { RACE_OPTIONS } from '@/types/filters'
+import { DEFAULT_SORT_ORDER } from './sortOrder'
 
 type FilterKey = keyof SelectableFilters
 
@@ -30,6 +31,12 @@ export const setFilter = (
 
 	if (raw === '') {
 		delete next[key]
+		// A direção não vive sem o campo ("Padrão" volta a ordenação ao normal).
+		if (key === 'sort') delete next.sortorder
+	} else if (key === 'sort') {
+		// Cada campo começa na sua direção padrão, nunca herda a do campo anterior.
+		next.sort = raw as SortField
+		next.sortorder = DEFAULT_SORT_ORDER[next.sort]
 	} else if (key === 'level') {
 		next.level = Number(raw)
 	} else {
@@ -50,12 +57,22 @@ export const setFilter = (
 	return next
 }
 
-// A ordenação não é um filtro: não conta como ativo e "Limpar filtros" a preserva.
+// Inverte (ou define) a direção da ordenação atual. Sem campo escolhido não há o que inverter.
+export const setSortOrder = (
+	filters: SelectableFilters,
+	order: SortOrder,
+): SelectableFilters =>
+	filters.sort ? { ...filters, sortorder: order } : filters
+
+// A ordenação (campo e direção) não é um filtro: não conta como ativo e
+// "Limpar filtros" a preserva.
+const SORT_KEYS = ['sort', 'sortorder']
+
 export const countActiveFilters = (filters: SelectableFilters): number =>
 	Object.entries(filters).filter(
-		([key, value]) => key !== 'sort' && value !== undefined,
+		([key, value]) => !SORT_KEYS.includes(key) && value !== undefined,
 	).length
 
 // Remove os filtros e mantém só a ordenação escolhida.
 export const clearFilters = (filters: SelectableFilters): SelectableFilters =>
-	filters.sort ? { sort: filters.sort } : {}
+	filters.sort ? { sort: filters.sort, sortorder: filters.sortorder } : {}

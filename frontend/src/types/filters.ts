@@ -2,6 +2,10 @@ import type { BanFormat } from '@/lib/banlist'
 import type { CardRace, CardType } from './card'
 import { CARD_RACES, CARD_TYPES } from './card'
 
+// Campos que a API sabe ordenar e as duas direções que ela aceita (`sortorder`).
+export type SortField = 'atk' | 'def' | 'name' | 'level'
+export type SortOrder = 'asc' | 'desc'
+
 export interface CardFilters {
 	name?: string
 	fname?: string
@@ -10,7 +14,9 @@ export interface CardFilters {
 	race?: CardRace
 	type?: CardType
 	level?: number
-	sort?: 'atk' | 'def' | 'name' | 'level'
+	sort?: SortField
+	// Só faz sentido com `sort`; sem ele a API ordena de um jeito imprevisível.
+	sortorder?: SortOrder
 	cardset?: string
 	format?: string
 	staple?: 'yes'
@@ -51,7 +57,7 @@ export const LEVEL_OPTIONS = Array.from({ length: 12 }, (_, i) => i + 1)
 
 // A API só ordena por estes campos (não existe ordenação por preço)
 export const SORT_OPTIONS: {
-	value: NonNullable<CardFilters['sort']>
+	value: SortField
 	label: string
 }[] = [
 	{ value: 'name', label: 'Nome' },
@@ -63,5 +69,5 @@ export const SORT_OPTIONS: {
 // Só os campos que o usuário escolhe na barra de filtros
 export type SelectableFilters = Pick<
 	CardFilters,
-	'type' | 'attribute' | 'race' | 'level' | 'sort'
+	'type' | 'attribute' | 'race' | 'level' | 'sort' | 'sortorder'
 >

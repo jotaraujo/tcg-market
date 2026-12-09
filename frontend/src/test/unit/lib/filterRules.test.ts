@@ -4,6 +4,7 @@ import {
 	countActiveFilters,
 	raceOptionsFor,
 	setFilter,
+	setSortOrder,
 } from '@/lib/filterRules'
 
 describe('setFilter', () => {
@@ -27,6 +28,47 @@ describe('setFilter', () => {
 
 	it('should store the level as a number', () => {
 		expect(setFilter({}, 'level', '4')).toEqual({ level: 4 })
+	})
+
+	describe('direção da ordenação', () => {
+		it.each([
+			['name', 'asc'],
+			['atk', 'desc'],
+			['def', 'desc'],
+			['level', 'desc'],
+		] as const)('should start sorting by %s as %s', (field, order) => {
+			expect(setFilter({}, 'sort', field)).toEqual({
+				sort: field,
+				sortorder: order,
+			})
+		})
+
+		it('should restart from the default order when the sort field changes', () => {
+			// 'name' invertido (desc) não deve vazar para o ATK, que começa em desc,
+			// nem 'atk' invertido (asc) para o nome.
+			expect(
+				setFilter({ sort: 'atk', sortorder: 'asc' }, 'sort', 'level'),
+			).toEqual({ sort: 'level', sortorder: 'desc' })
+			expect(
+				setFilter({ sort: 'level', sortorder: 'desc' }, 'sort', 'name'),
+			).toEqual({ sort: 'name', sortorder: 'asc' })
+		})
+
+		it('should drop the order together with the sort ("Padrão")', () => {
+			expect(
+				setFilter(
+					{ type: 'Effect Monster', sort: 'atk', sortorder: 'desc' },
+					'sort',
+					'',
+				),
+			).toEqual({ type: 'Effect Monster' })
+		})
+
+		it('should not touch the sort order when another filter changes', () => {
+			expect(
+				setFilter({ sort: 'name', sortorder: 'desc' }, 'attribute', 'WATER'),
+			).toEqual({ sort: 'name', sortorder: 'desc', attribute: 'WATER' })
+		})
 	})
 
 	describe('regras entre tipo, atributo, nível e raça', () => {
@@ -85,6 +127,34 @@ describe('setFilter', () => {
 	})
 })
 
+describe('setSortOrder', () => {
+	it('should change the order of the current sort', () => {
+		expect(setSortOrder({ sort: 'name', sortorder: 'asc' }, 'desc')).toEqual({
+			sort: 'name',
+			sortorder: 'desc',
+		})
+	})
+
+	it('should keep the other filters', () => {
+		expect(
+			setSortOrder({ type: 'Effect Monster', sort: 'atk' }, 'asc'),
+		).toEqual({ type: 'Effect Monster', sort: 'atk', sortorder: 'asc' })
+	})
+
+	it('should do nothing when there is no sort field', () => {
+		// Direção sem campo não significa nada e a API a ignoraria de forma imprevisível.
+		expect(setSortOrder({ attribute: 'WATER' }, 'desc')).toEqual({
+			attribute: 'WATER',
+		})
+	})
+
+	it('should not mutate the previous filters', () => {
+		const previous = { sort: 'name' as const, sortorder: 'asc' as const }
+		setSortOrder(previous, 'desc')
+		expect(previous).toEqual({ sort: 'name', sortorder: 'asc' })
+	})
+})
+
 describe('raceOptionsFor', () => {
 	it('should list only spell races for Spell Card', () => {
 		const options = raceOptionsFor('Spell Card')
@@ -121,6 +191,7 @@ describe('countActiveFilters', () => {
 
 	it('should not count the sort order as a filter', () => {
 		expect(countActiveFilters({ sort: 'atk' })).toBe(0)
+		expect(countActiveFilters({ sort: 'atk', sortorder: 'desc' })).toBe(0)
 	})
 })
 
@@ -129,6 +200,12 @@ describe('clearFilters', () => {
 		expect(
 			clearFilters({ type: 'Effect Monster', level: 4, sort: 'atk' }),
 		).toEqual({ sort: 'atk' })
+	})
+
+	it('should keep the direction of the sort as well', () => {
+		expect(clearFilters({ level: 4, sort: 'name', sortorder: 'desc' })).toEqual(
+			{ sort: 'name', sortorder: 'desc' },
+		)
 	})
 
 	it('should return an empty object when there is no sort order', () => {

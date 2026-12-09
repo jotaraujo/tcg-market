@@ -70,6 +70,35 @@ describe('fetchCards', () => {
 		expect(search).toContain('level=4')
 		expect(search).toContain('sort=atk')
 	})
+
+	it('should send the sort direction as sortorder', async () => {
+		let params = new URLSearchParams()
+		server.use(
+			http.get(CARDINFO_URL, ({ request }) => {
+				params = new URL(request.url).searchParams
+				return HttpResponse.json({ data: [] })
+			}),
+		)
+
+		await fetchCards({ sort: 'atk', sortorder: 'desc' })
+
+		expect(params.get('sort')).toBe('atk')
+		expect(params.get('sortorder')).toBe('desc')
+	})
+
+	it('should not send sortorder when no direction was chosen', async () => {
+		let params = new URLSearchParams()
+		server.use(
+			http.get(CARDINFO_URL, ({ request }) => {
+				params = new URL(request.url).searchParams
+				return HttpResponse.json({ data: [] })
+			}),
+		)
+
+		await fetchCards({ sort: 'name' })
+
+		expect(params.has('sortorder')).toBe(false)
+	})
 })
 
 describe('fetchSets', () => {
