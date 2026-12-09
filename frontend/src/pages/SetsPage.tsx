@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import CardGrid from '@/components/cards/CardGrid'
+import SetCards from '@/components/sets/SetCards'
 import SetCombobox from '@/components/sets/SetCombobox'
 import SetHeader from '@/components/sets/SetHeader'
 import SetTileGrid, { SET_GRID_CLASSES } from '@/components/sets/SetTileGrid'
@@ -109,9 +109,7 @@ const SetsPage = ({ selectedName, onSelectSet }: SetsPageProps) => {
 				<>
 					{combobox}
 					<SetHeader set={selected} onClear={() => onSelectSet(undefined)} />
-					<div className='flex flex-1 min-h-0 overflow-hidden'>
-						<CardGrid filters={{ cardset: selected.set_name }} />
-					</div>
+					<SetCards key={selected.set_name} setName={selected.set_name} />
 				</>
 			)
 		}

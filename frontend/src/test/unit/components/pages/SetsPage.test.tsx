@@ -10,7 +10,9 @@ import { chooseOption, renderWithClient } from '@/test/utils'
 
 // O coração tem testes próprios (FavoriteButton e CardGridFavorites) e precisa do roteador
 // de verdade; aqui o roteador é um mock, então o botão sai de cena.
-vi.mock('@/components/favorites/FavoriteButton', () => ({ default: () => null }))
+vi.mock('@/components/favorites/FavoriteButton', () => ({
+	default: () => null,
+}))
 
 // O jsdom não tem IntersectionObserver e a paginação não é o foco aqui.
 vi.mock('@/hooks/useIntersectionObserver', () => ({
@@ -177,6 +179,160 @@ describe('SetsPage', () => {
 		expect(
 			await screen.findByRole('heading', { name: 'Legendary Collection' }),
 		).toBeInTheDocument()
+	})
+
+	describe('filtros e ordenação dentro de uma coleção', () => {
+		const recordRequests = () => {
+			const searches: URLSearchParams[] = []
+			server.use(
+				http.get(CARDINFO_URL, ({ request }) => {
+					searches.push(new URL(request.url).searchParams)
+					return HttpResponse.json({ data: [] })
+				}),
+			)
+			return searches
+		}
+
+		it('should show the filter bar only inside a set, not on the list of sets', async () => {
+			const user = userEvent.setup()
+			renderWithClient(<Harness />)
+
+			await screen.findByRole('list', { name: 'Todas as coleções' })
+			expect(
+				screen.queryByRole('combobox', { name: 'Tipo' }),
+			).not.toBeInTheDocument()
+
+			await user.click(await tile(/Legendary Collection/))
+
+			for (const name of ['Tipo', 'Atributo', 'Raça', 'Nível', 'Ordenar por']) {
+				expect(
+					await screen.findByRole('combobox', { name }),
+				).toBeInTheDocument()
+			}
+		})
+
+		it('should send the chosen filters together with the set name', async () => {
+			const searches = recordRequests()
+			const user = userEvent.setup()
+			renderWithClient(<Harness />)
+			await user.click(await tile(/Legendary Collection/))
+			await waitFor(() => expect(searches.length).toBeGreaterThan(0))
+
+			await chooseOption(user, 'Atributo', 'WATER')
+
+			await waitFor(() =>
+				expect(searches.at(-1)?.get('attribute')).toBe('WATER'),
+			)
+			expect(searches.at(-1)?.get('cardset')).toBe('Legendary Collection')
+			expect(searches.at(-1)?.get('offset')).toBe('0')
+		})
+
+		it('should sort the set on the server and invert the direction', async () => {
+			const searches = recordRequests()
+			const user = userEvent.setup()
+			renderWithClient(<Harness />)
+			await user.click(await tile(/Legendary Collection/))
+			await waitFor(() => expect(searches.length).toBeGreaterThan(0))
+
+			await chooseOption(user, 'Ordenar por', 'ATK')
+			await waitFor(() => expect(searches.at(-1)?.get('sort')).toBe('atk'))
+			expect(searches.at(-1)?.get('sortorder')).toBe('desc')
+			expect(searches.at(-1)?.get('atk')).toBe('gte0')
+			expect(searches.at(-1)?.get('cardset')).toBe('Legendary Collection')
+
+			await user.click(
+				screen.getByRole('button', {
+					name: 'Inverter a ordem (Maior → menor)',
+				}),
+			)
+
+			await waitFor(() => expect(searches.at(-1)?.get('sortorder')).toBe('asc'))
+			expect(searches.at(-1)?.get('cardset')).toBe('Legendary Collection')
+		})
+
+		it('should keep the set when the filters are cleared', async () => {
+			const searches = recordRequests()
+			const user = userEvent.setup()
+			renderWithClient(<Harness />)
+			await user.click(await tile(/Legendary Collection/))
+			await chooseOption(user, 'Atributo', 'WATER')
+			await waitFor(() =>
+				expect(searches.at(-1)?.get('attribute')).toBe('WATER'),
+			)
+
+			await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+
+			expect(
+				screen.getByRole('combobox', { name: 'Atributo' }),
+			).toHaveTextContent(/^Atributo$/)
+			expect(
+				screen.getByRole('heading', { name: 'Legendary Collection' }),
+			).toBeInTheDocument()
+		})
+
+		it('should start the next set with no filters and no sort', async () => {
+			const searches = recordRequests()
+			const user = userEvent.setup()
+			renderWithClient(<Harness />)
+			await user.click(await tile(/Legendary Collection/))
+			await chooseOption(user, 'Atributo', 'WATER')
+			await chooseOption(user, 'Ordenar por', 'ATK')
+			await waitFor(() => expect(searches.at(-1)?.get('sort')).toBe('atk'))
+
+			// troca direto pela busca, sem passar pela lista de coleções
+			await user.click(screen.getByRole('combobox', { name: 'Buscar coleção' }))
+			await user.type(
+				await screen.findByPlaceholderText('Nome ou código da coleção'),
+				'Fresh',
+			)
+			await user.click(
+				await screen.findByRole('option', { name: /Fresh Booster/ }),
+			)
+
+			await waitFor(() =>
+				expect(searches.at(-1)?.get('cardset')).toBe('Fresh Booster'),
+			)
+			expect(searches.at(-1)?.has('attribute')).toBe(false)
+			expect(searches.at(-1)?.has('sort')).toBe(false)
+			expect(
+				screen.getByRole('combobox', { name: 'Atributo' }),
+			).toHaveTextContent(/^Atributo$/)
+			expect(
+				screen.getByRole('combobox', { name: 'Ordenar por' }),
+			).toHaveTextContent(/^Ordenar$/)
+			expect(
+				screen.queryByRole('button', { name: /Inverter a ordem/ }),
+			).not.toBeInTheDocument()
+		})
+
+		it('should start with no filters when a set is opened again after leaving it', async () => {
+			const user = userEvent.setup()
+			renderWithClient(<Harness />)
+			await user.click(await tile(/Legendary Collection/))
+			await chooseOption(user, 'Atributo', 'WATER')
+			await user.click(
+				await screen.findByRole('button', { name: 'Trocar coleção' }),
+			)
+
+			await user.click(await tile(/Legendary Collection/))
+
+			expect(
+				await screen.findByRole('combobox', { name: 'Atributo' }),
+			).toHaveTextContent(/^Atributo$/)
+		})
+
+		it('should not show the filter bar for a set that does not exist', async () => {
+			const Unknown = () => (
+				<SetsPage selectedName='Não existe' onSelectSet={vi.fn()} />
+			)
+			renderWithClient(<Unknown />)
+
+			await screen.findByText('Coleção não encontrada')
+
+			expect(
+				screen.queryByRole('combobox', { name: 'Tipo' }),
+			).not.toBeInTheDocument()
+		})
 	})
 
 	it('should keep the chosen year after leaving a set', async () => {
