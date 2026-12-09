@@ -1,6 +1,6 @@
 import type { Session, User } from '@supabase/supabase-js'
 import { useAuthStore } from '@/stores/useAuthStore'
-import type { AuthRouterContext, AuthUser } from '@/types/auth'
+import type { AuthProvider, AuthRouterContext, AuthUser } from '@/types/auth'
 import { queryClient } from './queryClient'
 import { safeRedirectPath } from './redirect'
 import { supabase } from './supabase'
@@ -40,8 +40,36 @@ function readName(user: User): string | null {
 	return null
 }
 
+// A foto vai para um <img src>: só aceita https (nada de http, javascript: ou texto solto).
+function readAvatarUrl(user: User): string | null {
+	const { avatar_url: avatarUrl, picture } = user.user_metadata ?? {}
+	for (const candidate of [avatarUrl, picture]) {
+		if (typeof candidate !== 'string') continue
+		try {
+			if (new URL(candidate).protocol === 'https:') return candidate
+		} catch {
+			// não é uma URL: tenta o próximo candidato
+		}
+	}
+	return null
+}
+
+// Só os provedores que o app oferece; qualquer outro vira "desconhecido".
+function readProvider(user: User): AuthProvider | null {
+	const { provider } = user.app_metadata ?? {}
+	return provider === 'google' || provider === 'email' ? provider : null
+}
+
 function toAuthUser(user: User): AuthUser {
-	return { id: user.id, email: user.email ?? '', name: readName(user) }
+	return {
+		id: user.id,
+		email: user.email ?? '',
+		name: readName(user),
+		avatarUrl: readAvatarUrl(user),
+		createdAt: user.created_at,
+		provider: readProvider(user),
+		emailVerified: Boolean(user.email_confirmed_at),
+	}
 }
 
 function mirrorSession(session: Session | null) {

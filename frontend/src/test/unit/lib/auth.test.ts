@@ -68,6 +68,92 @@ describe('initAuth', () => {
 		expect(useAuthStore.getState().user?.name).toBe('Ana Souza')
 	})
 
+	describe('account details mirrored from the session', () => {
+		const signInWith = async (patch: (user: ReturnType<typeof sessionOf>['user']) => void) => {
+			await initAuth()
+			const session = sessionOf('u1', 'a@b.co')
+			patch(session.user)
+			emitAuthEvent('SIGNED_IN', session)
+			return useAuthStore.getState().user
+		}
+
+		it.each([
+			['avatar_url', { avatar_url: 'https://lh3.googleusercontent.com/a/ana' }],
+			['picture', { picture: 'https://lh3.googleusercontent.com/a/ana' }],
+		])('should read the avatar from %s', async (_key, metadata) => {
+			const user = await signInWith((u) => {
+				u.user_metadata = metadata
+			})
+
+			expect(user?.avatarUrl).toBe('https://lh3.googleusercontent.com/a/ana')
+		})
+
+		it('should prefer avatar_url over picture when both exist', async () => {
+			const user = await signInWith((u) => {
+				u.user_metadata = {
+					avatar_url: 'https://exemplo.com/enviada.png',
+					picture: 'https://lh3.googleusercontent.com/a/ana',
+				}
+			})
+
+			expect(user?.avatarUrl).toBe('https://exemplo.com/enviada.png')
+		})
+
+		it.each([
+			['not a URL', 'ana.png'],
+			['an http URL', 'http://exemplo.com/ana.png'],
+			['a javascript: URL', 'javascript:alert(1)'],
+			['an empty string', ''],
+		])('should ignore an avatar that is %s', async (_label, value) => {
+			const user = await signInWith((u) => {
+				u.user_metadata = { avatar_url: value }
+			})
+
+			expect(user?.avatarUrl).toBeNull()
+		})
+
+		it('should have no avatar when the metadata has none', async () => {
+			const user = await signInWith(() => {})
+
+			expect(user?.avatarUrl).toBeNull()
+		})
+
+		it('should expose when the account was created', async () => {
+			const user = await signInWith(() => {})
+
+			expect(user?.createdAt).toBe('2026-01-01T00:00:00Z')
+		})
+
+		it.each([
+			['google', 'google'],
+			['email', 'email'],
+			['github', null],
+		])('should map the provider %s to %s', async (provider, expected) => {
+			const user = await signInWith((u) => {
+				u.app_metadata = { provider }
+			})
+
+			expect(user?.provider).toBe(expected)
+		})
+
+		it('should have no provider when the metadata has none', async () => {
+			const user = await signInWith(() => {})
+
+			expect(user?.provider).toBeNull()
+		})
+
+		it('should mark the e-mail as verified only after it was confirmed', async () => {
+			const unverified = await signInWith(() => {})
+			expect(unverified?.emailVerified).toBe(false)
+
+			useAuthStore.setState(useAuthStore.getInitialState(), true)
+			const verified = await signInWith((u) => {
+				u.email_confirmed_at = '2026-01-02T00:00:00Z'
+			})
+			expect(verified?.emailVerified).toBe(true)
+		})
+	})
+
 	it('should clear the store and the query cache on SIGNED_OUT', async () => {
 		supabaseMock.auth.getSession.mockResolvedValue({
 			data: { session: sessionOf('u1', 'a@b.co') },
