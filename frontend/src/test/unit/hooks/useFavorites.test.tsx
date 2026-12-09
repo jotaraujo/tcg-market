@@ -181,7 +181,7 @@ describe('useFavoriteToggle', () => {
 		expect(result.current.isFavorite).toBe(false)
 	})
 
-	it('should end consistent after two quick clicks, with no error and no flicker', async () => {
+	it('should run two quick clicks in order (POST then DELETE), end in sync and not flicker', async () => {
 		login()
 		// A 1ª resposta demora: o 2º clique acontece com o 1º pedido ainda no ar.
 		server.use(
@@ -205,10 +205,19 @@ describe('useFavoriteToggle', () => {
 		)
 		await waitFor(() => expect(result.current.isFavorite).toBe(false))
 
+		await waitFor(() => expect(queryClient.isFetching()).toBe(0)) // lista inicial carregada
+		// A busca de reconciliação responde atrasada, com o estado de quando saiu.
+		server.use(
+			http.get('*/api/favorites', async () => {
+				const snapshot = favoritesMock.ids
+				await delay(150)
+				return HttpResponse.json({ cardIds: snapshot })
+			}),
+		)
+
 		// Dois cliques de verdade: eventos separados (favorita, depois desfavorita).
 		await act(async () => result.current.toggle())
 		await act(async () => result.current.toggle())
-		const afterSecondClick = seen.length
 
 		// Espera TODAS as mutações (isPending do hook só olha a última).
 		await waitFor(() => expect(queryClient.isMutating()).toBe(0))
@@ -217,8 +226,10 @@ describe('useFavoriteToggle', () => {
 		expect(favoritesMock.ids).toEqual([]) // servidor = tela
 		expect(result.current.isFavorite).toBe(false)
 		expect(result.current.error).toBeNull()
-		// Sem piscar: depois do 2º clique o ícone nunca volta a "favoritado".
-		expect(seen.slice(afterSecondClick - 1)).not.toContain(true)
+		// Sem piscar. O que se vê é no máximo "false… true… false…" (o true do 1º clique pode até
+		// nem renderizar: o TanStack agrupa notificações). Piscar seria false→true→false→true.
+		const shape = seen.map((value) => (value ? 't' : 'f')).join('')
+		expect(shape).toMatch(/^f+t*f+$/)
 	})
 
 	it('should invalidate the profile so its favorites count refreshes', async () => {
