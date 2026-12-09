@@ -1,4 +1,4 @@
-import type { Card, CardApiResponse } from '@/types/card'
+import type { CardApiResponse } from '@/types/card'
 import type { CardFilters } from '@/types/filters'
 import type { YgoSet } from '@/types/set'
 import { buildCardQuery } from '../buildCardQuery'
@@ -74,25 +74,27 @@ const chunk = <T>(items: T[], size: number): T[][] =>
 export const fetchCardsByIds = async (
 	ids: string[],
 	signal?: AbortSignal,
-): Promise<Card[]> => {
+): Promise<CardApiResponse['data']> => {
 	const batches = await Promise.all(
-		chunk(ids, IDS_PER_REQUEST).map(async (batch): Promise<Card[]> => {
-			const response = await fetch(`${BASE_URL}?id=${batch.join(',')}`, {
-				signal,
-			})
+		chunk(ids, IDS_PER_REQUEST).map(
+			async (batch): Promise<CardApiResponse['data']> => {
+				const response = await fetch(`${BASE_URL}?id=${batch.join(',')}`, {
+					signal,
+				})
 
-			if (!response.ok) {
-				if (response.status === 400 && (await isNoCardFoundError(response))) {
-					return []
+				if (!response.ok) {
+					if (response.status === 400 && (await isNoCardFoundError(response))) {
+						return []
+					}
+					throw new Error(
+						`Erro ao buscar cartas: ${response.status} ${response.statusText}`,
+					)
 				}
-				throw new Error(
-					`Erro ao buscar cartas: ${response.status} ${response.statusText}`,
-				)
-			}
 
-			const body: CardApiResponse = await response.json()
-			return body.data
-		}),
+				const body: CardApiResponse = await response.json()
+				return body.data
+			},
+		),
 	)
 
 	const byId = new Map(batches.flat().map((card) => [String(card.id), card]))

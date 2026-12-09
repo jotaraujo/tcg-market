@@ -1,23 +1,15 @@
-import { Link } from '@tanstack/react-router'
-import FavoriteButton from '@/components/favorites/FavoriteButton'
 import { useCards } from '@/hooks/useCards'
 import { useExchange } from '@/hooks/useExchange'
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver'
-import { getSetPrinting } from '@/lib/sets'
 import type { CardFilters } from '@/types/filters'
 import ErrorState from '../ui/ErrorState'
-import CardItem from './CardItem'
 import CardSkeleton from './CardSkeleton'
+import CardTile, { CARD_GRID_CLASSES } from './CardTile'
 
 interface CardGridProps {
 	// Aqui cria um novo tipo CardFilters sem as propriedades 'num' e 'offset'
 	filters: Omit<CardFilters, 'num' | 'offset'>
 }
-
-// Colunas crescem de forma gradual: o nome da carta precisa de largura para
-// ser lido. Compartilhado entre o grid, o skeleton e a linha da próxima página.
-const GRID_CLASSES =
-	'grid grid-cols-2 gap-md sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
 
 // Cartas da primeira dobra (1ª ou 2ª linha, dependendo da largura) carregam a
 // imagem na hora; o resto fica lazy.
@@ -60,7 +52,7 @@ const CardGrid = ({ filters }: CardGridProps) => {
 				aria-busy='true'
 				aria-label='Carregando cartas'
 			>
-				<div className={`${GRID_CLASSES} mt-2`}>
+				<div className={`${CARD_GRID_CLASSES} mt-2`}>
 					{Array.from({ length: SKELETON_COUNT }).map((_, index) => (
 						<CardSkeleton key={index} />
 					))}
@@ -101,31 +93,15 @@ const CardGrid = ({ filters }: CardGridProps) => {
 			className='flex-1 min-h-0 overflow-y-auto'
 			aria-busy={isFetchingNextPage}
 		>
-			<ul className={`${GRID_CLASSES} mt-2`}>
+			<ul className={`${CARD_GRID_CLASSES} mt-2`}>
 				{cards.map((card, index) => (
-					// `relative`: o coração é irmão do link (botão dentro de <a> é inválido e o
-					// clique navegaria) e fica por cima da arte, no canto.
-					<li key={card.id} className='relative'>
-						<Link
-							to='/card/$id'
-							params={{ id: String(card.id) }}
-							// Dentro de uma coleção, o detalhe abre na impressão dela
-							search={getSetPrinting(card, filters.cardset) ?? {}}
-							className='card-link block h-full rounded-card'
-						>
-							<CardItem
-								card={card}
-								image={card.card_images[0]}
-								rate={rate}
-								priority={index < PRIORITY_COUNT}
-							/>
-						</Link>
-						<FavoriteButton
-							cardId={String(card.id)}
-							cardName={card.name}
-							className='absolute right-sm top-sm'
-						/>
-					</li>
+					<CardTile
+						key={card.id}
+						card={card}
+						rate={rate}
+						priority={index < PRIORITY_COUNT}
+						cardset={filters.cardset}
+					/>
 				))}
 				{/* Próxima página: skeleton no lugar do spinner, o layout já é conhecido */}
 				{isFetchingNextPage &&
