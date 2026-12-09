@@ -204,6 +204,46 @@ describe('FavoriteButton', () => {
 			)
 		})
 
+		describe('animation', () => {
+			const TRANSITION = 'transition-[opacity,filter,scale]'
+
+			it('should NOT animate when a card that is already a favorite shows up pressed after loading', async () => {
+				// A lista chega depois de a página montar: sem cuidado, todo coração favoritado
+				// "piscaria" ao carregar.
+				favoritesMock.seed([CARD_ID])
+				renderButton()
+				const button = await getButton()
+
+				await waitFor(() =>
+					expect(button).toHaveAttribute('aria-pressed', 'true'),
+				)
+
+				expect(button.innerHTML).not.toContain(TRANSITION)
+			})
+
+			it('should animate the icon swap once the user clicks', async () => {
+				const user = userEvent.setup()
+				renderButton()
+				const button = await getButton()
+				expect(button.innerHTML).not.toContain(TRANSITION)
+
+				await user.click(button)
+
+				expect(button.innerHTML).toContain(TRANSITION)
+			})
+
+			it('should keep both hearts hidden from assistive tech (the state is aria-pressed)', async () => {
+				renderButton()
+				const button = await getButton()
+
+				const icons = button.querySelectorAll('svg')
+
+				expect(icons).toHaveLength(2) // contorno + preenchido, cross-fade
+				for (const icon of icons)
+					expect(icon).toHaveAttribute('aria-hidden', 'true')
+			})
+		})
+
 		it('should keep a stable accessible name and expose the state through aria-pressed', async () => {
 			favoritesMock.seed([CARD_ID])
 			renderButton()

@@ -46,7 +46,8 @@ export function useFavoriteToggle(cardId: string) {
 					})
 				: apiFetch(`/api/favorites/${cardId}`, { method: 'DELETE' }),
 		onMutate: async ({ add }) => {
-			// Cancela buscas em andamento: uma resposta velha não pode sobrescrever o otimista.
+			// Cancela buscas em andamento (receita do TanStack): uma resposta velha não deve
+			// sobrescrever o otimista.
 			await queryClient.cancelQueries({ queryKey: key })
 			const previous = queryClient.getQueryData<string[]>(key)
 			queryClient.setQueryData<string[]>(key, (old = []) =>
@@ -61,9 +62,9 @@ export function useFavoriteToggle(cardId: string) {
 			queryClient.setQueryData(key, context?.previous)
 		},
 		onSettled: () => {
-			// Reconcilia com o servidor. Com dois cliques rápidos, a busca disparada aqui
-			// pela 1ª mutação é cancelada pelo `cancelQueries` do `onMutate` da 2ª (que
-			// começa em seguida, graças ao `scope`), então o ícone não pisca.
+			// Reconcilia com o servidor. Com dois cliques rápidos, o `scope` garante a ordem
+			// (POST, depois DELETE) e o `invalidateQueries` do fim da última mutação cancela a
+			// busca anterior ainda em andamento.
 			void queryClient.invalidateQueries({ queryKey: key })
 			// O total de favoritos do perfil mudou.
 			void queryClient.invalidateQueries({ queryKey: ['me', userId] })
