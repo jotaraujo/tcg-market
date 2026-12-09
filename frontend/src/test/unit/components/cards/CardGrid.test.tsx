@@ -235,52 +235,19 @@ describe('CardGrid', () => {
 		)
 	})
 
-	describe('status na banlist', () => {
+	// A API devolve banlist_info em qualquer listagem; só a página da banlist mostra o
+	// badge (ela tem o seu próprio grid). Aqui não pode aparecer, nem com o filtro `banlist`.
+	it('should NOT show a ban status, even if the API sent banlist_info', async () => {
 		const restricted = makeCard(7, {
 			name: 'Pot of Greed',
-			banlist_info: { ban_tcg: 'Forbidden', ban_ocg: 'Limited' },
+			banlist_info: { ban_tcg: 'Forbidden' },
 		})
-		const onlyTcg = makeCard(8, {
-			name: 'King of the Feral Imps',
-			banlist_info: { ban_tcg: 'Semi-Limited' },
-		})
+		mockUseCards({ data: { pages: [{ data: [restricted] }] } })
 
-		it('should show the status of the chosen format on each card', async () => {
-			mockUseCards({ data: { pages: [{ data: [restricted] }] } })
+		renderWithClient(<CardGrid filters={{ banlist: 'tcg' }} />)
+		await screen.findByText('Pot of Greed')
 
-			renderWithClient(<CardGrid filters={{ banlist: 'tcg' }} />)
-
-			expect(await screen.findByText('Proibida')).toBeInTheDocument()
-		})
-
-		it('should switch to the status of the other format', async () => {
-			mockUseCards({ data: { pages: [{ data: [restricted] }] } })
-
-			renderWithClient(<CardGrid filters={{ banlist: 'ocg' }} />)
-
-			expect(await screen.findByText('Limitada')).toBeInTheDocument()
-			expect(screen.queryByText('Proibida')).not.toBeInTheDocument()
-		})
-
-		it('should not show a status for a card restricted only in the other format', async () => {
-			mockUseCards({ data: { pages: [{ data: [onlyTcg] }] } })
-
-			renderWithClient(<CardGrid filters={{ banlist: 'ocg' }} />)
-			await screen.findByText('King of the Feral Imps')
-
-			expect(screen.queryByText(/semi-limitada/i)).not.toBeInTheDocument()
-		})
-
-		it('should NOT show a status outside the banlist page, even if the API sent banlist_info', async () => {
-			// A API devolve banlist_info em qualquer listagem; no Marketplace isso não é
-			// uma banlist e não pode virar badge.
-			mockUseCards({ data: { pages: [{ data: [restricted] }] } })
-
-			renderWithClient(<CardGrid filters={{}} />)
-			await screen.findByText('Pot of Greed')
-
-			expect(screen.queryByText(/proibida|limitada/i)).not.toBeInTheDocument()
-		})
+		expect(screen.queryByText(/proibida|limitada/i)).not.toBeInTheDocument()
 	})
 
 	describe('câmbio USD → R$', () => {
