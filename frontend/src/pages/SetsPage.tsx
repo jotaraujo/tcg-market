@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import SetCards from '@/components/sets/SetCards'
 import SetCombobox from '@/components/sets/SetCombobox'
-import SetHeader from '@/components/sets/SetHeader'
 import SetTileGrid, { SET_GRID_CLASSES } from '@/components/sets/SetTileGrid'
 import SetTileSkeleton from '@/components/sets/SetTileSkeleton'
 import YearSelect from '@/components/sets/YearSelect'
@@ -108,8 +107,11 @@ const SetsPage = ({ selectedName, onSelectSet }: SetsPageProps) => {
 			return (
 				<>
 					{combobox}
-					<SetHeader set={selected} onClear={() => onSelectSet(undefined)} />
-					<SetCards key={selected.set_name} setName={selected.set_name} />
+					<SetCards
+						key={selected.set_name}
+						set={selected}
+						onClear={() => onSelectSet(undefined)}
+					/>
 				</>
 			)
 		}

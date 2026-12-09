@@ -1,7 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import FilterBar from '@/components/filters/FilterBar'
+import FilterBar, {
+	FilterPills,
+	SortPill,
+} from '@/components/filters/FilterBar'
 import { chooseOption } from '@/test/utils'
 import type { SelectableFilters } from '@/types/filters'
 
@@ -555,5 +558,54 @@ describe('FilterBar with an extra filter', () => {
 		setupFilter()
 
 		expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()
+	})
+})
+
+describe('FilterPills and SortPill used on their own', () => {
+	it('should render only the filter pills (and "Limpar filtros"), not the sort', () => {
+		render(<FilterPills filters={{ attribute: 'DARK' }} onChange={vi.fn()} />)
+
+		for (const name of ['Tipo', 'Atributo', 'Raça', 'Nível']) {
+			expect(screen.getByRole('combobox', { name })).toBeInTheDocument()
+		}
+		expect(
+			screen.getByRole('button', { name: 'Limpar filtros' }),
+		).toBeInTheDocument()
+		expect(
+			screen.queryByRole('combobox', { name: 'Ordenar por' }),
+		).not.toBeInTheDocument()
+	})
+
+	it('should render only the sort pill, with its direction button, not the filters', () => {
+		render(
+			<SortPill
+				filters={{ sort: 'name', sortorder: 'asc' }}
+				onChange={vi.fn()}
+			/>,
+		)
+
+		expect(
+			screen.getByRole('combobox', { name: 'Ordenar por' }),
+		).toBeInTheDocument()
+		expect(
+			screen.getByRole('button', { name: 'Inverter a ordem (A → Z)' }),
+		).toBeInTheDocument()
+		for (const name of ['Tipo', 'Atributo', 'Raça', 'Nível']) {
+			expect(screen.queryByRole('combobox', { name })).not.toBeInTheDocument()
+		}
+	})
+
+	it('should change the sort through the same onChange the filters use', async () => {
+		const user = userEvent.setup()
+		const onChange = vi.fn()
+		render(<SortPill filters={{ attribute: 'DARK' }} onChange={onChange} />)
+
+		await chooseOption(user, 'Ordenar por', 'ATK')
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({
+			attribute: 'DARK',
+			sort: 'atk',
+			sortorder: 'desc',
+		})
 	})
 })

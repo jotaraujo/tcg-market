@@ -174,12 +174,18 @@ const FilterPill = ({
 	)
 }
 
-const FilterBar = ({
+interface FilterPillsProps {
+	filters: SelectableFilters
+	onChange: (filters: SelectableFilters) => void
+	extraFilter?: ExtraFilter
+}
+
+// As pílulas de filtro (e o "Limpar filtros"), sem contêiner: quem usa decide onde ficam.
+export const FilterPills = ({
 	filters,
 	onChange,
-	extraSort,
 	extraFilter,
-}: FilterBarProps) => {
+}: FilterPillsProps) => {
 	const hasActiveFilter =
 		countActiveFilters(filters) > 0 || Boolean(extraFilter?.value)
 	// Spell e Trap não têm atributo nem nível: em vez de desabilitar sem
@@ -191,47 +197,8 @@ const FilterBar = ({
 	const remove = (key: keyof SelectableFilters) => () =>
 		onChange(setFilter(filters, key, ''))
 
-	// Só uma ordenação vale por vez: escolher uma extra limpa a normal e vice-versa.
-	const activeExtra = extraSort?.options.find(
-		(option) => option.value === extraSort.value,
-	)
-	const changeSort = (next: string) => {
-		if (extraSort?.options.some((option) => option.value === next)) {
-			extraSort.onChange(next)
-			if (filters.sort !== undefined) onChange(setFilter(filters, 'sort', ''))
-			return
-		}
-		if (extraSort?.value) extraSort.onChange('')
-		change('sort')(next)
-	}
-
-	// Direção da ordenação que vale agora (a extra ou a normal) e como invertê-la.
-	// Sem campo escolhido ("Padrão") não há direção, então não há botão.
-	const sortDirection = (() => {
-		if (extraSort && activeExtra) {
-			return {
-				label: extraSort.orderLabels[extraSort.order],
-				flip: () => extraSort.onOrderChange(flipSortOrder(extraSort.order)),
-			}
-		}
-		if (filters.sort) {
-			const order = filters.sortorder ?? DEFAULT_SORT_ORDER[filters.sort]
-			return {
-				label: SORT_ORDER_LABELS[filters.sort][order],
-				flip: () => onChange(setSortOrder(filters, flipSortOrder(order))),
-			}
-		}
-		return undefined
-	})()
-
 	return (
-		// Uma linha só. No celular ela rola na horizontal (o padding dá espaço
-		// para o anel de foco não ser cortado pelo overflow).
-		<div
-			role='group'
-			aria-label='Filtros e ordenação'
-			className='scrollbar-hide -mx-1 -my-1 flex items-center gap-xs overflow-x-auto p-1 md:flex-wrap md:overflow-visible'
-		>
+		<>
 			<FilterPill
 				label='Tipo'
 				value={filters.type ?? ''}
@@ -349,48 +316,125 @@ const FilterBar = ({
 					Limpar filtros
 				</button>
 			)}
-
-			{/* Ordenar é outro conceito: fica separado, à direita, sem destaque */}
-			<FilterPill
-				label='Ordenar por'
-				text='Ordenar'
-				value={activeExtra?.value ?? filters.sort ?? ''}
-				valueLabel={
-					activeExtra
-						? activeExtra.label
-						: SORT_OPTIONS.find(({ value }) => value === filters.sort)?.label
-				}
-				onChange={changeSort}
-				emptyLabel='Padrão'
-				icon={ArrowUpDown}
-				className='md:ml-auto'
-				trailing={
-					sortDirection && (
-						<button
-							type='button'
-							aria-label={`Inverter a ordem (${sortDirection.label})`}
-							onClick={sortDirection.flip}
-							className='inline-flex h-full shrink-0 cursor-pointer items-center gap-2xs rounded-r-pill border-l border-rule pr-sm pl-xs text-ink-2 transition-[color,scale] duration-(--dur-short) hover:text-ink focus-visible:outline-2 focus-visible:outline-focus active:scale-[0.96]'
-						>
-							<ArrowDownUp aria-hidden='true' className='size-4' />
-							<span className='whitespace-nowrap'>{sortDirection.label}</span>
-						</button>
-					)
-				}
-			>
-				{SORT_OPTIONS.map(({ value, label }) => (
-					<SelectItem key={value} value={value}>
-						{label}
-					</SelectItem>
-				))}
-				{extraSort?.options.map(({ value, label }) => (
-					<SelectItem key={value} value={value}>
-						{label}
-					</SelectItem>
-				))}
-			</FilterPill>
-		</div>
+		</>
 	)
 }
+
+interface SortPillProps {
+	filters: SelectableFilters
+	onChange: (filters: SelectableFilters) => void
+	extraSort?: ExtraSort
+	className?: string
+}
+
+// A pílula de ordenação (campo + botão de direção), também sem contêiner.
+export const SortPill = ({
+	filters,
+	onChange,
+	extraSort,
+	className,
+}: SortPillProps) => {
+	// Só uma ordenação vale por vez: escolher uma extra limpa a normal e vice-versa.
+	const activeExtra = extraSort?.options.find(
+		(option) => option.value === extraSort.value,
+	)
+	const changeSort = (next: string) => {
+		if (extraSort?.options.some((option) => option.value === next)) {
+			extraSort.onChange(next)
+			if (filters.sort !== undefined) onChange(setFilter(filters, 'sort', ''))
+			return
+		}
+		if (extraSort?.value) extraSort.onChange('')
+		onChange(setFilter(filters, 'sort', next))
+	}
+
+	// Direção da ordenação que vale agora (a extra ou a normal) e como invertê-la.
+	// Sem campo escolhido ("Padrão") não há direção, então não há botão.
+	const sortDirection = (() => {
+		if (extraSort && activeExtra) {
+			return {
+				label: extraSort.orderLabels[extraSort.order],
+				flip: () => extraSort.onOrderChange(flipSortOrder(extraSort.order)),
+			}
+		}
+		if (filters.sort) {
+			const order = filters.sortorder ?? DEFAULT_SORT_ORDER[filters.sort]
+			return {
+				label: SORT_ORDER_LABELS[filters.sort][order],
+				flip: () => onChange(setSortOrder(filters, flipSortOrder(order))),
+			}
+		}
+		return undefined
+	})()
+
+	return (
+		<FilterPill
+			label='Ordenar por'
+			text='Ordenar'
+			value={activeExtra?.value ?? filters.sort ?? ''}
+			valueLabel={
+				activeExtra
+					? activeExtra.label
+					: SORT_OPTIONS.find(({ value }) => value === filters.sort)?.label
+			}
+			onChange={changeSort}
+			emptyLabel='Padrão'
+			icon={ArrowUpDown}
+			className={className}
+			trailing={
+				sortDirection && (
+					<button
+						type='button'
+						aria-label={`Inverter a ordem (${sortDirection.label})`}
+						onClick={sortDirection.flip}
+						className='inline-flex h-full shrink-0 cursor-pointer items-center gap-2xs rounded-r-pill border-l border-rule pr-sm pl-xs text-ink-2 transition-[color,scale] duration-(--dur-short) hover:text-ink focus-visible:outline-2 focus-visible:outline-focus active:scale-[0.96]'
+					>
+						<ArrowDownUp aria-hidden='true' className='size-4' />
+						<span className='whitespace-nowrap'>{sortDirection.label}</span>
+					</button>
+				)
+			}
+		>
+			{SORT_OPTIONS.map(({ value, label }) => (
+				<SelectItem key={value} value={value}>
+					{label}
+				</SelectItem>
+			))}
+			{extraSort?.options.map(({ value, label }) => (
+				<SelectItem key={value} value={value}>
+					{label}
+				</SelectItem>
+			))}
+		</FilterPill>
+	)
+}
+
+const FilterBar = ({
+	filters,
+	onChange,
+	extraSort,
+	extraFilter,
+}: FilterBarProps) => (
+	// Uma linha só. No celular ela rola na horizontal (o padding dá espaço
+	// para o anel de foco não ser cortado pelo overflow).
+	<div
+		role='group'
+		aria-label='Filtros e ordenação'
+		className='scrollbar-hide -mx-1 -my-1 flex items-center gap-xs overflow-x-auto p-1 md:flex-wrap md:overflow-visible'
+	>
+		<FilterPills
+			filters={filters}
+			onChange={onChange}
+			extraFilter={extraFilter}
+		/>
+		{/* Ordenar é outro conceito: fica separado, à direita, sem destaque */}
+		<SortPill
+			filters={filters}
+			onChange={onChange}
+			extraSort={extraSort}
+			className='md:ml-auto'
+		/>
+	</div>
+)
 
 export default FilterBar

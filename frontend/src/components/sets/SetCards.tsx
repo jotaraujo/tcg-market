@@ -1,24 +1,32 @@
 import { useState } from 'react'
 import CardGrid from '@/components/cards/CardGrid'
-import FilterBar from '@/components/filters/FilterBar'
+import { FilterPills, SortPill } from '@/components/filters/FilterBar'
+import SetHeader from '@/components/sets/SetHeader'
 import type { SelectableFilters } from '@/types/filters'
+import type { YgoSet } from '@/types/set'
 
 interface SetCardsProps {
-	// Nome exato da coleção: é a chave do `cardset` da API (os códigos se repetem)
-	setName: string
+	set: YgoSet
+	onClear: () => void
 }
 
-// Filtros e ordenação das cartas de UMA coleção. Os filtros moram aqui, no estado local,
-// e quem usa passa `key={setName}`: trocar de coleção remonta o bloco e recomeça limpo
-// (combinar o filtro de uma coleção com outra costuma devolver "nenhuma carta").
-const SetCards = ({ setName }: SetCardsProps) => {
+// Cabeçalho da coleção + filtros/ordenação + cartas de UMA coleção. Os filtros moram aqui,
+// no estado local, e quem usa passa `key={set.set_name}`: trocar de coleção remonta o bloco
+// e recomeça limpo (combinar o filtro de uma coleção com outra costuma devolver "nenhuma carta").
+const SetCards = ({ set, onClear }: SetCardsProps) => {
 	const [filters, setFilters] = useState<SelectableFilters>({})
 
 	return (
 		<>
-			<FilterBar filters={filters} onChange={setFilters} />
+			<SetHeader
+				set={set}
+				onClear={onClear}
+				filters={<FilterPills filters={filters} onChange={setFilters} />}
+				sort={<SortPill filters={filters} onChange={setFilters} />}
+			/>
 			<div className='flex flex-1 min-h-0 overflow-hidden'>
-				<CardGrid filters={{ ...filters, cardset: setName }} />
+				{/* O cardset é o nome da coleção, a chave da API (os códigos se repetem) */}
+				<CardGrid filters={{ ...filters, cardset: set.set_name }} />
 			</div>
 		</>
 	)

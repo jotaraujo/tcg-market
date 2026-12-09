@@ -211,6 +211,27 @@ describe('SetsPage', () => {
 			}
 		})
 
+		it('should lay out the name, then the filters, then the sort, then "Trocar coleção", in one header', async () => {
+			const user = userEvent.setup()
+			renderWithClient(<Harness />)
+			await user.click(await tile(/Legendary Collection/))
+
+			const title = await screen.findByRole('heading', {
+				name: 'Legendary Collection',
+			})
+			const type = screen.getByRole('combobox', { name: 'Tipo' })
+			const sort = screen.getByRole('combobox', { name: 'Ordenar por' })
+			const change = screen.getByRole('button', { name: 'Trocar coleção' })
+			const follows = (a: HTMLElement, b: HTMLElement) =>
+				Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+			expect(title.closest('header')).toContainElement(type)
+			expect(title.closest('header')).toContainElement(sort)
+			expect(follows(title, type)).toBe(true)
+			expect(follows(type, sort)).toBe(true)
+			expect(follows(sort, change)).toBe(true)
+		})
+
 		it('should send the chosen filters together with the set name', async () => {
 			const searches = recordRequests()
 			const user = userEvent.setup()
