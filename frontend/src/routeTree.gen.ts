@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BanlistRouteImport } from './routes/banlist'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
@@ -23,6 +24,11 @@ import { Route as CardIdRouteImport } from './routes/card/$id'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BanlistRoute = BanlistRouteImport.update({
+  id: '/banlist',
+  path: '/banlist',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavoritesRoute = FavoritesRouteImport.update({
@@ -73,6 +79,7 @@ const CardIdRoute = CardIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/banlist': typeof BanlistRoute
   '/favorites': typeof FavoritesRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/banlist': typeof BanlistRoute
   '/favorites': typeof FavoritesRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
@@ -98,6 +106,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/banlist': typeof BanlistRoute
   '/favorites': typeof FavoritesRoute
   '/login': typeof LoginRoute
   '/marketplace': typeof MarketplaceRoute
@@ -112,6 +121,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/banlist'
     | '/favorites'
     | '/login'
     | '/marketplace'
@@ -124,6 +134,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/banlist'
     | '/favorites'
     | '/login'
     | '/marketplace'
@@ -136,6 +147,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/banlist'
     | '/favorites'
     | '/login'
     | '/marketplace'
@@ -149,6 +161,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BanlistRoute: typeof BanlistRoute
   FavoritesRoute: typeof FavoritesRoute
   LoginRoute: typeof LoginRoute
   MarketplaceRoute: typeof MarketplaceRoute
@@ -167,6 +180,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/banlist': {
+      id: '/banlist'
+      path: '/banlist'
+      fullPath: '/banlist'
+      preLoaderRoute: typeof BanlistRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favorites': {
@@ -237,6 +257,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BanlistRoute: BanlistRoute,
   FavoritesRoute: FavoritesRoute,
   LoginRoute: LoginRoute,
   MarketplaceRoute: MarketplaceRoute,
