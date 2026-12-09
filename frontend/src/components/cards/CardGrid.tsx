@@ -101,6 +101,7 @@ const CardGrid = ({ filters }: CardGridProps) => {
 						rate={rate}
 						priority={index < PRIORITY_COUNT}
 						cardset={filters.cardset}
+						banFormat={filters.banlist}
 					/>
 				))}
 				{/* Próxima página: skeleton no lugar do spinner, o layout já é conhecido */}

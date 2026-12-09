@@ -1,3 +1,4 @@
+import type { BanFormat } from '@/lib/banlist'
 import type { CardRace, CardType } from './card'
 import { CARD_RACES, CARD_TYPES } from './card'
 
@@ -13,7 +14,7 @@ export interface CardFilters {
 	cardset?: string
 	format?: string
 	staple?: 'yes'
-	banlist?: 'tcg' | 'ocg' | 'goat'
+	banlist?: BanFormat
 	num?: number // quantos itens por página
 	offset?: number // a partir de qual item começar
 }

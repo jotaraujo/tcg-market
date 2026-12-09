@@ -1,5 +1,6 @@
+import { BAN_STATUS_LABELS } from '@/lib/banlist'
 import { getCardPriceUsd } from '@/lib/pricing'
-import type { Card, CardImage } from '@/types/card'
+import type { BanStatus, Card, CardImage } from '@/types/card'
 
 interface CardItemProps {
 	card: Card
@@ -7,6 +8,15 @@ interface CardItemProps {
 	rate?: number
 	// Cartas da primeira dobra: imagem carregada na hora (melhora o LCP).
 	priority?: boolean
+	// Só a página da banlist informa. O texto carrega o significado; a cor só reforça.
+	banStatus?: BanStatus | null
+}
+
+// Do mais grave ao mais leve. O coração fica no canto direito, o status no esquerdo.
+const BAN_BADGE_CLASSES: Record<BanStatus, string> = {
+	Forbidden: 'border-danger text-danger',
+	Limited: 'border-brand-hover text-ink',
+	'Semi-Limited': 'border-rule text-ink-2',
 }
 
 const formatUsd = new Intl.NumberFormat('en-US', {
@@ -19,7 +29,13 @@ const formatBrl = new Intl.NumberFormat('pt-BR', {
 	currency: 'BRL',
 })
 
-const CardItem = ({ card, image, rate, priority = false }: CardItemProps) => {
+const CardItem = ({
+	card,
+	image,
+	rate,
+	priority = false,
+	banStatus = null,
+}: CardItemProps) => {
 	const imageUrl = image?.image_url_small
 	const lastestSet = card.card_sets?.[card.card_sets.length - 1]
 	const setName = lastestSet?.set_name ?? 'A ser lançado'
@@ -56,6 +72,13 @@ const CardItem = ({ card, image, rate, priority = false }: CardItemProps) => {
 						fetchPriority={priority ? 'high' : 'auto'}
 						decoding='async'
 					/>
+				)}
+				{banStatus && (
+					<span
+						className={`absolute left-xs top-xs rounded-pill border bg-paper/85 px-xs py-2xs text-xs font-semibold ${BAN_BADGE_CLASSES[banStatus]}`}
+					>
+						{BAN_STATUS_LABELS[banStatus]}
+					</span>
 				)}
 			</div>
 			<div className='flex flex-col grow gap-sm'>

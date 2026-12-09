@@ -155,4 +155,31 @@ describe('CardItem', () => {
 			'line-clamp-2',
 		)
 	})
+	describe('status na banlist', () => {
+		it.each([
+			['Forbidden', 'Proibida'],
+			['Limited', 'Limitada'],
+			['Semi-Limited', 'Semi-limitada'],
+		] as const)('should show "%s" as the label "%s"', (status, label) => {
+			render(<CardItem card={card} image={image} banStatus={status} />)
+
+			expect(screen.getByText(label)).toBeInTheDocument()
+		})
+
+		it('should not show any status without a banStatus', () => {
+			render(<CardItem card={card} image={image} />)
+
+			expect(
+				screen.queryByText(/proibida|limitada|semi-limitada/i),
+			).not.toBeInTheDocument()
+		})
+
+		it('should not show any status when banStatus is null', () => {
+			render(<CardItem card={card} image={image} banStatus={null} />)
+
+			expect(
+				screen.queryByText(/proibida|limitada|semi-limitada/i),
+			).not.toBeInTheDocument()
+		})
+	})
 })
