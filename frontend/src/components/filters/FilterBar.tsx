@@ -33,10 +33,22 @@ export interface ExtraSort {
 	onChange: (value: string) => void
 }
 
+// Um filtro a mais que a página aplica por conta própria (ex.: status na banlist), com a
+// mesma cara das outras pílulas. Entra em "Limpar filtros".
+export interface ExtraFilter {
+	label: string
+	emptyLabel: string
+	options: { value: string; label: string }[]
+	// '' = sem filtro
+	value: string
+	onChange: (value: string) => void
+}
+
 interface FilterBarProps {
 	filters: SelectableFilters
 	onChange: (filters: SelectableFilters) => void
 	extraSort?: ExtraSort
+	extraFilter?: ExtraFilter
 }
 
 interface FilterPillProps {
@@ -139,8 +151,14 @@ const FilterPill = ({
 	)
 }
 
-const FilterBar = ({ filters, onChange, extraSort }: FilterBarProps) => {
-	const hasActiveFilter = countActiveFilters(filters) > 0
+const FilterBar = ({
+	filters,
+	onChange,
+	extraSort,
+	extraFilter,
+}: FilterBarProps) => {
+	const hasActiveFilter =
+		countActiveFilters(filters) > 0 || Boolean(extraFilter?.value)
 	// Spell e Trap não têm atributo nem nível: em vez de desabilitar sem
 	// explicação, as pílulas somem (a API devolveria "nenhuma carta" de qualquer jeito).
 	const hasMonsterFields = !isSpellOrTrap(filters.type)
@@ -254,11 +272,35 @@ const FilterBar = ({ filters, onChange, extraSort }: FilterBarProps) => {
 				</FilterPill>
 			)}
 
+			{extraFilter && (
+				<FilterPill
+					label={extraFilter.label}
+					value={extraFilter.value}
+					valueLabel={
+						extraFilter.options.find(
+							(option) => option.value === extraFilter.value,
+						)?.label
+					}
+					onChange={extraFilter.onChange}
+					onClear={() => extraFilter.onChange('')}
+					emptyLabel={extraFilter.emptyLabel}
+				>
+					{extraFilter.options.map(({ value, label }) => (
+						<SelectItem key={value} value={value}>
+							{label}
+						</SelectItem>
+					))}
+				</FilterPill>
+			)}
+
 			{/* Fica logo depois das pílulas: ao aparecer, nada muda de lugar */}
 			{hasActiveFilter && (
 				<button
 					type='button'
-					onClick={() => onChange(clearFilters(filters))}
+					onClick={() => {
+						onChange(clearFilters(filters))
+						extraFilter?.onChange('')
+					}}
 					className='inline-flex h-11 shrink-0 items-center gap-2xs whitespace-nowrap rounded-pill px-sm text-sm text-ink-2 transition-colors duration-(--dur-short) hover:bg-paper-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-focus md:h-10'
 				>
 					<X aria-hidden='true' className='size-4' />
@@ -286,16 +328,11 @@ const FilterBar = ({ filters, onChange, extraSort }: FilterBarProps) => {
 						{label}
 					</SelectItem>
 				))}
-				{extraSort && (
-					<>
-						<SelectSeparator />
-						{extraSort.options.map(({ value, label }) => (
-							<SelectItem key={value} value={value}>
-								{label}
-							</SelectItem>
-						))}
-					</>
-				)}
+				{extraSort?.options.map(({ value, label }) => (
+					<SelectItem key={value} value={value}>
+						{label}
+					</SelectItem>
+				))}
 			</FilterPill>
 		</div>
 	)

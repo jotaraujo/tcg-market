@@ -338,3 +338,110 @@ describe('FilterBar with extra sort options', () => {
 		expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()
 	})
 })
+
+describe('FilterBar with an extra filter', () => {
+	const options = [
+		{ value: 'a', label: 'Opção A' },
+		{ value: 'b', label: 'Opção B' },
+	]
+
+	const setupFilter = (filters: SelectableFilters = {}, value = '') => {
+		const user = userEvent.setup()
+		const onChange = vi.fn()
+		const onExtraChange = vi.fn()
+		render(
+			<FilterBar
+				filters={filters}
+				onChange={onChange}
+				extraFilter={{
+					label: 'Status',
+					emptyLabel: 'Todos os status',
+					options,
+					value,
+					onChange: onExtraChange,
+				}}
+			/>,
+		)
+		return { user, onChange, onExtraChange }
+	}
+
+	it('should render a select with the given label, like the other filters', () => {
+		setupFilter()
+
+		expect(screen.getByRole('combobox', { name: 'Status' })).toHaveTextContent(
+			/^Status$/,
+		)
+	})
+
+	it('should NOT render it without the prop (Marketplace)', () => {
+		setup()
+
+		expect(screen.queryByRole('combobox', { name: 'Status' })).toBeNull()
+	})
+
+	it('should offer the empty option and then the given ones', async () => {
+		const { user } = setupFilter()
+
+		await user.click(screen.getByRole('combobox', { name: 'Status' }))
+
+		expect(
+			screen.getAllByRole('option').map((option) => option.textContent),
+		).toEqual(['Todos os status', 'Opção A', 'Opção B'])
+	})
+
+	it('should report the chosen value', async () => {
+		const { user, onExtraChange } = setupFilter()
+
+		await chooseOption(user, 'Status', 'Opção B')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('b')
+	})
+
+	it('should report an empty value when "Todos os status" is chosen', async () => {
+		const { user, onExtraChange } = setupFilter({}, 'a')
+
+		await chooseOption(user, 'Status', 'Todos os status')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('')
+	})
+
+	it('should show the chosen option on the pill, as an active filter with a remove button', async () => {
+		const { user, onExtraChange } = setupFilter({}, 'a')
+
+		expect(screen.getByRole('combobox', { name: 'Status' })).toHaveTextContent(
+			'Status: Opção A',
+		)
+		await user.click(
+			screen.getByRole('button', { name: 'Remover filtro Status' }),
+		)
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('')
+	})
+
+	it('should show "Limpar filtros" when ONLY the extra filter is active, and clear it', async () => {
+		const { user, onChange, onExtraChange } = setupFilter({}, 'a')
+
+		await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+
+		expect(onExtraChange).toHaveBeenCalledWith('')
+		expect(onChange).toHaveBeenCalledWith({})
+	})
+
+	it('should clear the normal filters and the extra one together, keeping the sort', async () => {
+		const { user, onChange, onExtraChange } = setupFilter(
+			{ attribute: 'DARK', sort: 'atk' },
+			'b',
+		)
+
+		await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+
+		expect(onChange).toHaveBeenCalledWith({ sort: 'atk' })
+		expect(onExtraChange).toHaveBeenCalledWith('')
+	})
+
+	it('should not show "Limpar filtros" when nothing is active', () => {
+		setupFilter()
+
+		expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()
+	})
+})
