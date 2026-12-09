@@ -1,5 +1,6 @@
+import BanStatusIcon from '@/components/banlist/BanStatusIcon'
 import { getCardPriceUsd } from '@/lib/pricing'
-import type { Card, CardImage } from '@/types/card'
+import type { BanStatus, Card, CardImage } from '@/types/card'
 
 interface CardItemProps {
 	card: Card
@@ -7,6 +8,8 @@ interface CardItemProps {
 	rate?: number
 	// Cartas da primeira dobra: imagem carregada na hora (melhora o LCP).
 	priority?: boolean
+	// Só a página da banlist informa.
+	banStatus?: BanStatus | null
 }
 
 const formatUsd = new Intl.NumberFormat('en-US', {
@@ -19,7 +22,13 @@ const formatBrl = new Intl.NumberFormat('pt-BR', {
 	currency: 'BRL',
 })
 
-const CardItem = ({ card, image, rate, priority = false }: CardItemProps) => {
+const CardItem = ({
+	card,
+	image,
+	rate,
+	priority = false,
+	banStatus = null,
+}: CardItemProps) => {
 	const imageUrl = image?.image_url_small
 	const lastestSet = card.card_sets?.[card.card_sets.length - 1]
 	const setName = lastestSet?.set_name ?? 'A ser lançado'
@@ -55,6 +64,13 @@ const CardItem = ({ card, image, rate, priority = false }: CardItemProps) => {
 						loading={priority ? 'eager' : 'lazy'}
 						fetchPriority={priority ? 'high' : 'auto'}
 						decoding='async'
+					/>
+				)}
+				{banStatus && (
+					// O coração fica no canto direito, o selo da banlist no esquerdo.
+					<BanStatusIcon
+						status={banStatus}
+						className='absolute left-xs top-xs size-9 drop-shadow-md'
 					/>
 				)}
 			</div>

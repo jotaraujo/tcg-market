@@ -12,7 +12,9 @@ import type { CardFilters } from '@/types/filters'
 
 // O coração tem testes próprios (FavoriteButton e CardGridFavorites) e precisa do roteador
 // de verdade; aqui o roteador é um mock, então o botão sai de cena.
-vi.mock('@/components/favorites/FavoriteButton', () => ({ default: () => null }))
+vi.mock('@/components/favorites/FavoriteButton', () => ({
+	default: () => null,
+}))
 
 // 1. Mocks de Hooks
 // useCards continua mockado: aqui o foco é o CardGrid reagindo ao câmbio.
@@ -231,6 +233,23 @@ describe('CardGrid', () => {
 			'href',
 			'/card/123',
 		)
+	})
+
+	// A API devolve banlist_info em qualquer listagem; só a página da banlist mostra o
+	// badge (ela tem o seu próprio grid). Aqui não pode aparecer, nem com o filtro `banlist`.
+	it('should NOT show a ban status, even if the API sent banlist_info', async () => {
+		const restricted = makeCard(7, {
+			name: 'Pot of Greed',
+			banlist_info: { ban_tcg: 'Forbidden' },
+		})
+		mockUseCards({ data: { pages: [{ data: [restricted] }] } })
+
+		renderWithClient(<CardGrid filters={{ banlist: 'tcg' }} />)
+		await screen.findByText('Pot of Greed')
+
+		expect(
+			screen.queryByRole('img', { name: /proibida|limitada/i }),
+		).not.toBeInTheDocument()
 	})
 
 	describe('câmbio USD → R$', () => {

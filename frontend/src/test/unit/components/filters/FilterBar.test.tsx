@@ -224,3 +224,336 @@ describe('FilterBar', () => {
 		})
 	})
 })
+
+describe('FilterBar sort direction', () => {
+	const flipButton = (label: string) =>
+		screen.queryByRole('button', { name: `Inverter a ordem (${label})` })
+
+	it('should not show the direction button without a sort field ("Padrão")', () => {
+		setup({ attribute: 'DARK' })
+
+		expect(
+			screen.queryByRole('button', { name: /Inverter a ordem/ }),
+		).toBeNull()
+	})
+
+	it.each([
+		[{ sort: 'name', sortorder: 'asc' }, 'A → Z'],
+		[{ sort: 'name', sortorder: 'desc' }, 'Z → A'],
+		[{ sort: 'atk', sortorder: 'desc' }, 'Maior → menor'],
+		[{ sort: 'level', sortorder: 'asc' }, 'Menor → maior'],
+	] as const)('should show the direction of %o as "%s"', (filters, label) => {
+		setup({ ...filters })
+
+		expect(flipButton(label)).toBeInTheDocument()
+	})
+
+	it('should assume the default direction of the field when none is stored', () => {
+		setup({ sort: 'def' })
+
+		expect(flipButton('Maior → menor')).toBeInTheDocument()
+	})
+
+	it('should invert the direction and keep the field and the other filters', async () => {
+		const { user, onChange } = setup({
+			attribute: 'DARK',
+			sort: 'name',
+			sortorder: 'asc',
+		})
+
+		await user.click(flipButton('A → Z') as HTMLElement)
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({
+			attribute: 'DARK',
+			sort: 'name',
+			sortorder: 'desc',
+		})
+	})
+
+	it('should invert back from descending', async () => {
+		const { user, onChange } = setup({ sort: 'atk', sortorder: 'desc' })
+
+		await user.click(flipButton('Maior → menor') as HTMLElement)
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({
+			sort: 'atk',
+			sortorder: 'asc',
+		})
+	})
+
+	it('should invert from the default direction when none is stored', async () => {
+		const { user, onChange } = setup({ sort: 'level' })
+
+		await user.click(flipButton('Maior → menor') as HTMLElement)
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({
+			sort: 'level',
+			sortorder: 'asc',
+		})
+	})
+
+	it('should keep the direction button next to the sort pill, not as an option', async () => {
+		const { user } = setup({ sort: 'name', sortorder: 'asc' })
+
+		await user.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
+
+		// A direção não duplica a lista: continuam só os 4 campos (mais "Padrão")
+		expect(screen.getAllByRole('option')).toHaveLength(5)
+	})
+})
+
+describe('FilterBar with extra sort options', () => {
+	const extraOptions = [{ value: 'x', label: 'Extra' }]
+	const orderLabels = { asc: 'Do menor', desc: 'Do maior' }
+
+	const setupExtra = (
+		filters: SelectableFilters = {},
+		extraValue = '',
+		order: 'asc' | 'desc' = 'desc',
+	) => {
+		const user = userEvent.setup()
+		const onChange = vi.fn()
+		const onExtraChange = vi.fn()
+		const onExtraOrderChange = vi.fn()
+		render(
+			<FilterBar
+				filters={filters}
+				onChange={onChange}
+				extraSort={{
+					options: extraOptions,
+					value: extraValue,
+					onChange: onExtraChange,
+					order,
+					onOrderChange: onExtraOrderChange,
+					orderLabels,
+				}}
+			/>,
+		)
+		return { user, onChange, onExtraChange, onExtraOrderChange }
+	}
+
+	it('should list the extra option after the normal sorts', async () => {
+		const { user } = setupExtra()
+
+		await user.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
+
+		const labels = screen
+			.getAllByRole('option')
+			.map((option) => option.textContent)
+		expect(labels).toEqual(['Padrão', 'Nome', 'ATK', 'DEF', 'Nível', 'Extra'])
+	})
+
+	it('should NOT show the extra option without the prop (Marketplace)', async () => {
+		const { user } = setup()
+
+		await user.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
+
+		expect(screen.queryByRole('option', { name: /Extra/ })).toBeNull()
+	})
+
+	it('should report the extra option and clear the normal sort', async () => {
+		const { user, onChange, onExtraChange } = setupExtra({
+			sort: 'atk',
+			sortorder: 'desc',
+			attribute: 'DARK',
+		})
+
+		await chooseOption(user, 'Ordenar por', 'Extra')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('x')
+		// a direção da ordenação normal vai junto com o campo
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({ attribute: 'DARK' })
+	})
+
+	it('should not touch the normal filters when there is no normal sort to clear', async () => {
+		const { user, onChange, onExtraChange } = setupExtra({ attribute: 'DARK' })
+
+		await chooseOption(user, 'Ordenar por', 'Extra')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('x')
+		expect(onChange).not.toHaveBeenCalled()
+	})
+
+	it('should clear the extra option when a normal sort is chosen', async () => {
+		const { user, onChange, onExtraChange } = setupExtra({}, 'x')
+
+		await chooseOption(user, 'Ordenar por', 'ATK')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('')
+		// ATK começa pelo maior valor
+		expect(onChange).toHaveBeenCalledWith({ sort: 'atk', sortorder: 'desc' })
+	})
+
+	it('should clear both when "Padrão" is chosen', async () => {
+		const { user, onChange, onExtraChange } = setupExtra({}, 'x')
+
+		await chooseOption(user, 'Ordenar por', 'Padrão')
+
+		expect(onExtraChange).toHaveBeenCalledWith('')
+		expect(onChange).toHaveBeenCalledWith({})
+	})
+
+	it('should show the chosen extra option on the pill', () => {
+		setupExtra({}, 'x')
+
+		expect(
+			screen.getByRole('combobox', { name: 'Ordenar por' }),
+		).toHaveTextContent('Ordenar: Extra')
+	})
+
+	it('should show the direction of the extra sort next to the pill', () => {
+		setupExtra({}, 'x', 'desc')
+
+		expect(
+			screen.getByRole('button', { name: 'Inverter a ordem (Do maior)' }),
+		).toBeInTheDocument()
+	})
+
+	it('should not show the direction button while the extra sort is not chosen', () => {
+		setupExtra({}, '')
+
+		expect(
+			screen.queryByRole('button', { name: /Inverter a ordem/ }),
+		).toBeNull()
+	})
+
+	it('should invert the direction of the extra sort without touching the filters', async () => {
+		const { user, onChange, onExtraChange, onExtraOrderChange } = setupExtra(
+			{},
+			'x',
+			'desc',
+		)
+
+		await user.click(
+			screen.getByRole('button', { name: 'Inverter a ordem (Do maior)' }),
+		)
+
+		expect(onExtraOrderChange).toHaveBeenCalledExactlyOnceWith('asc')
+		expect(onChange).not.toHaveBeenCalled()
+		expect(onExtraChange).not.toHaveBeenCalled()
+	})
+
+	it('should invert back from ascending', async () => {
+		const { user, onExtraOrderChange } = setupExtra({}, 'x', 'asc')
+
+		await user.click(
+			screen.getByRole('button', { name: 'Inverter a ordem (Do menor)' }),
+		)
+
+		expect(onExtraOrderChange).toHaveBeenCalledExactlyOnceWith('desc')
+	})
+
+	it('should not show the extra sort as an active filter (no remove button)', () => {
+		setupExtra({}, 'x')
+
+		expect(screen.queryByRole('button', { name: /Remover filtro/ })).toBeNull()
+		expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()
+	})
+})
+
+describe('FilterBar with an extra filter', () => {
+	const options = [
+		{ value: 'a', label: 'Opção A' },
+		{ value: 'b', label: 'Opção B' },
+	]
+
+	const setupFilter = (filters: SelectableFilters = {}, value = '') => {
+		const user = userEvent.setup()
+		const onChange = vi.fn()
+		const onExtraChange = vi.fn()
+		render(
+			<FilterBar
+				filters={filters}
+				onChange={onChange}
+				extraFilter={{
+					label: 'Status',
+					emptyLabel: 'Todos os status',
+					options,
+					value,
+					onChange: onExtraChange,
+				}}
+			/>,
+		)
+		return { user, onChange, onExtraChange }
+	}
+
+	it('should render a select with the given label, like the other filters', () => {
+		setupFilter()
+
+		expect(screen.getByRole('combobox', { name: 'Status' })).toHaveTextContent(
+			/^Status$/,
+		)
+	})
+
+	it('should NOT render it without the prop (Marketplace)', () => {
+		setup()
+
+		expect(screen.queryByRole('combobox', { name: 'Status' })).toBeNull()
+	})
+
+	it('should offer the empty option and then the given ones', async () => {
+		const { user } = setupFilter()
+
+		await user.click(screen.getByRole('combobox', { name: 'Status' }))
+
+		expect(
+			screen.getAllByRole('option').map((option) => option.textContent),
+		).toEqual(['Todos os status', 'Opção A', 'Opção B'])
+	})
+
+	it('should report the chosen value', async () => {
+		const { user, onExtraChange } = setupFilter()
+
+		await chooseOption(user, 'Status', 'Opção B')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('b')
+	})
+
+	it('should report an empty value when "Todos os status" is chosen', async () => {
+		const { user, onExtraChange } = setupFilter({}, 'a')
+
+		await chooseOption(user, 'Status', 'Todos os status')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('')
+	})
+
+	it('should show the chosen option on the pill, as an active filter with a remove button', async () => {
+		const { user, onExtraChange } = setupFilter({}, 'a')
+
+		expect(screen.getByRole('combobox', { name: 'Status' })).toHaveTextContent(
+			'Status: Opção A',
+		)
+		await user.click(
+			screen.getByRole('button', { name: 'Remover filtro Status' }),
+		)
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('')
+	})
+
+	it('should show "Limpar filtros" when ONLY the extra filter is active, and clear it', async () => {
+		const { user, onChange, onExtraChange } = setupFilter({}, 'a')
+
+		await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+
+		expect(onExtraChange).toHaveBeenCalledWith('')
+		expect(onChange).toHaveBeenCalledWith({})
+	})
+
+	it('should clear the normal filters and the extra one together, keeping the sort', async () => {
+		const { user, onChange, onExtraChange } = setupFilter(
+			{ attribute: 'DARK', sort: 'atk', sortorder: 'asc' },
+			'b',
+		)
+
+		await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+
+		expect(onChange).toHaveBeenCalledWith({ sort: 'atk', sortorder: 'asc' })
+		expect(onExtraChange).toHaveBeenCalledWith('')
+	})
+
+	it('should not show "Limpar filtros" when nothing is active', () => {
+		setupFilter()
+
+		expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()
+	})
+})

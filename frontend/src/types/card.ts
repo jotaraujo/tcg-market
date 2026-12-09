@@ -105,6 +105,17 @@ export interface CardPrice {
 	coolstuffinc_price: string
 }
 
+// Status na banlist, como a YGOPRODECK envia (em inglês).
+export type BanStatus = 'Forbidden' | 'Limited' | 'Semi-Limited'
+
+// Só vem preenchido nas cartas que têm status em algum formato; um formato pode faltar
+// (ex.: carta restrita no TCG e livre no OCG tem só `ban_tcg`).
+export interface BanlistInfo {
+	ban_tcg?: BanStatus
+	ban_ocg?: BanStatus
+	ban_goat?: BanStatus
+}
+
 export interface Card {
 	id: number
 	name: string
@@ -123,6 +134,7 @@ export interface Card {
 	linkmarkers?: string[]
 	card_prices: CardPrice[]
 	card_sets: CardSet[]
+	banlist_info?: BanlistInfo
 }
 
 export interface CardMidia {

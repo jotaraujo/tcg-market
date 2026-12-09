@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import FavoriteButton from '@/components/favorites/FavoriteButton'
+import { type BanFormat, getBanStatus } from '@/lib/banlist'
 import { getSetPrinting } from '@/lib/sets'
 import type { CardApiResponse } from '@/types/card'
 import CardItem from './CardItem'
@@ -15,9 +16,17 @@ interface CardTileProps {
 	priority?: boolean
 	// Dentro de uma coleção, o detalhe abre na impressão dela.
 	cardset?: string
+	// Só na página da banlist: mostra o status da carta NESTE formato.
+	banFormat?: BanFormat
 }
 
-const CardTile = ({ card, rate, priority, cardset }: CardTileProps) => (
+const CardTile = ({
+	card,
+	rate,
+	priority,
+	cardset,
+	banFormat,
+}: CardTileProps) => (
 	// `relative`: o coração é irmão do link (botão dentro de <a> é inválido e o
 	// clique navegaria) e fica por cima da arte, no canto.
 	<li className='relative'>
@@ -32,6 +41,7 @@ const CardTile = ({ card, rate, priority, cardset }: CardTileProps) => (
 				image={card.card_images[0]}
 				rate={rate}
 				priority={priority}
+				banStatus={banFormat ? getBanStatus(card, banFormat) : null}
 			/>
 		</Link>
 		<FavoriteButton

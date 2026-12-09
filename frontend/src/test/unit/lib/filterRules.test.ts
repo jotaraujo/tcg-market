@@ -4,6 +4,8 @@ import {
 	countActiveFilters,
 	raceOptionsFor,
 	setFilter,
+	setSortOrder,
+	statSortFloor,
 } from '@/lib/filterRules'
 
 describe('setFilter', () => {
@@ -27,6 +29,47 @@ describe('setFilter', () => {
 
 	it('should store the level as a number', () => {
 		expect(setFilter({}, 'level', '4')).toEqual({ level: 4 })
+	})
+
+	describe('direção da ordenação', () => {
+		it.each([
+			['name', 'asc'],
+			['atk', 'desc'],
+			['def', 'desc'],
+			['level', 'desc'],
+		] as const)('should start sorting by %s as %s', (field, order) => {
+			expect(setFilter({}, 'sort', field)).toEqual({
+				sort: field,
+				sortorder: order,
+			})
+		})
+
+		it('should restart from the default order when the sort field changes', () => {
+			// 'name' invertido (desc) não deve vazar para o ATK, que começa em desc,
+			// nem 'atk' invertido (asc) para o nome.
+			expect(
+				setFilter({ sort: 'atk', sortorder: 'asc' }, 'sort', 'level'),
+			).toEqual({ sort: 'level', sortorder: 'desc' })
+			expect(
+				setFilter({ sort: 'level', sortorder: 'desc' }, 'sort', 'name'),
+			).toEqual({ sort: 'name', sortorder: 'asc' })
+		})
+
+		it('should drop the order together with the sort ("Padrão")', () => {
+			expect(
+				setFilter(
+					{ type: 'Effect Monster', sort: 'atk', sortorder: 'desc' },
+					'sort',
+					'',
+				),
+			).toEqual({ type: 'Effect Monster' })
+		})
+
+		it('should not touch the sort order when another filter changes', () => {
+			expect(
+				setFilter({ sort: 'name', sortorder: 'desc' }, 'attribute', 'WATER'),
+			).toEqual({ sort: 'name', sortorder: 'desc', attribute: 'WATER' })
+		})
 	})
 
 	describe('regras entre tipo, atributo, nível e raça', () => {
@@ -85,6 +128,34 @@ describe('setFilter', () => {
 	})
 })
 
+describe('setSortOrder', () => {
+	it('should change the order of the current sort', () => {
+		expect(setSortOrder({ sort: 'name', sortorder: 'asc' }, 'desc')).toEqual({
+			sort: 'name',
+			sortorder: 'desc',
+		})
+	})
+
+	it('should keep the other filters', () => {
+		expect(
+			setSortOrder({ type: 'Effect Monster', sort: 'atk' }, 'asc'),
+		).toEqual({ type: 'Effect Monster', sort: 'atk', sortorder: 'asc' })
+	})
+
+	it('should do nothing when there is no sort field', () => {
+		// Direção sem campo não significa nada e a API a ignoraria de forma imprevisível.
+		expect(setSortOrder({ attribute: 'WATER' }, 'desc')).toEqual({
+			attribute: 'WATER',
+		})
+	})
+
+	it('should not mutate the previous filters', () => {
+		const previous = { sort: 'name' as const, sortorder: 'asc' as const }
+		setSortOrder(previous, 'desc')
+		expect(previous).toEqual({ sort: 'name', sortorder: 'asc' })
+	})
+})
+
 describe('raceOptionsFor', () => {
 	it('should list only spell races for Spell Card', () => {
 		const options = raceOptionsFor('Spell Card')
@@ -121,6 +192,7 @@ describe('countActiveFilters', () => {
 
 	it('should not count the sort order as a filter', () => {
 		expect(countActiveFilters({ sort: 'atk' })).toBe(0)
+		expect(countActiveFilters({ sort: 'atk', sortorder: 'desc' })).toBe(0)
 	})
 })
 
@@ -131,7 +203,68 @@ describe('clearFilters', () => {
 		).toEqual({ sort: 'atk' })
 	})
 
+	it('should keep the direction of the sort as well', () => {
+		expect(clearFilters({ level: 4, sort: 'name', sortorder: 'desc' })).toEqual(
+			{ sort: 'name', sortorder: 'desc' },
+		)
+	})
+
 	it('should return an empty object when there is no sort order', () => {
 		expect(clearFilters({ attribute: 'WATER' })).toEqual({})
+	})
+})
+
+describe('statSortFloor', () => {
+	// Ordenar por ATK/DEF/Nível não faz sentido para quem não tem o campo: a API
+	// aceita comparações (gte) e deixa de fora as cartas sem ele.
+	it.each([
+		['atk', { key: 'atk', value: 'gte0' }],
+		['def', { key: 'def', value: 'gte0' }],
+		['level', { key: 'level', value: 'gte1' }],
+	] as const)('should leave out cards without %s when sorting by it', (sort, expected) => {
+		expect(statSortFloor({ sort })).toEqual(expected)
+	})
+
+	it('should not restrict anything when sorting by name', () => {
+		expect(statSortFloor({ sort: 'name' })).toBeUndefined()
+	})
+
+	it('should not restrict anything without a sort', () => {
+		expect(statSortFloor({})).toBeUndefined()
+		expect(statSortFloor({ type: 'Effect Monster' })).toBeUndefined()
+	})
+
+	it.each([
+		'Spell Card',
+		'Trap Card',
+	] as const)('should not restrict when the type is already %s (it would empty the list)', (type) => {
+		expect(statSortFloor({ sort: 'atk', type })).toBeUndefined()
+		expect(statSortFloor({ sort: 'level', type })).toBeUndefined()
+	})
+
+	it.each([
+		'Quick-Play',
+		'Field',
+		'Counter',
+	] as const)('should not restrict when the race "%s" only exists in Spell and Trap', (race) => {
+		expect(statSortFloor({ sort: 'def', race })).toBeUndefined()
+	})
+
+	it('should still restrict when the race is a monster race', () => {
+		expect(statSortFloor({ sort: 'atk', race: 'Dragon' })).toEqual({
+			key: 'atk',
+			value: 'gte0',
+		})
+	})
+
+	it('should not override an exact level that was already chosen', () => {
+		expect(statSortFloor({ sort: 'level', level: 4 })).toBeUndefined()
+	})
+
+	it('should keep restricting ATK and DEF when an exact level is chosen', () => {
+		expect(statSortFloor({ sort: 'atk', level: 4 })).toEqual({
+			key: 'atk',
+			value: 'gte0',
+		})
 	})
 })

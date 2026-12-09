@@ -17,16 +17,9 @@ const isNoCardFoundError = async (response: Response): Promise<boolean> => {
 	}
 }
 
-export const fetchCards = async (
-	filters: CardFilters = {},
-): Promise<CardApiResponse> => {
-	const filterPages: CardFilters = {
-		num: 20,
-		offset: 0,
-		...filters,
-	}
-
-	const query = buildCardQuery(filterPages)
+// Uma chamada ao cardinfo.php. Sem carta para a combinação de filtros a API responde
+// 400, não uma lista vazia: isso é "nenhum resultado" (estado vazio), não falha de rede.
+const requestCards = async (query: string): Promise<CardApiResponse> => {
 	// Se não tiver algum filtro, busca tudo. Se tiver, monta com "?" e os parâmetros
 	const url = query ? `${BASE_URL}?${query}` : BASE_URL
 
@@ -34,8 +27,6 @@ export const fetchCards = async (
 		const response = await fetch(url)
 
 		if (!response.ok) {
-			// Sem carta para a combinação de filtros a API responde 400, não uma lista
-			// vazia. Isso é "nenhum resultado" (estado vazio), não falha de rede.
 			if (response.status === 400 && (await isNoCardFoundError(response))) {
 				return { data: [] }
 			}
@@ -55,6 +46,18 @@ export const fetchCards = async (
 			: new Error('Erro desconhecido ao buscar cartas da API')
 	}
 }
+
+export const fetchCards = (
+	filters: CardFilters = {},
+): Promise<CardApiResponse> =>
+	requestCards(buildCardQuery({ num: 20, offset: 0, ...filters }))
+
+// Tudo de uma vez, sem paginar: para listas pequenas e fechadas (a banlist tem ~250
+// cartas), em que ordenar e filtrar em memória exige ter a lista inteira.
+export const fetchAllCards = async (
+	filters: Omit<CardFilters, 'num' | 'offset'>,
+): Promise<CardApiResponse['data']> =>
+	(await requestCards(buildCardQuery(filters))).data
 
 // Ids por chamada. O teto de favoritos (200) vira no máximo 4 chamadas, bem abaixo do
 // limite da API (20 req/s; estourar bloqueia por 1 hora).
