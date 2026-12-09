@@ -224,3 +224,117 @@ describe('FilterBar', () => {
 		})
 	})
 })
+
+describe('FilterBar with extra sort options', () => {
+	const extraOptions = [
+		{ value: 'x-asc', label: 'Extra: do menor ao maior', shortLabel: 'Menor' },
+		{ value: 'x-desc', label: 'Extra: do maior ao menor' },
+	]
+
+	const setupExtra = (filters: SelectableFilters = {}, extraValue = '') => {
+		const user = userEvent.setup()
+		const onChange = vi.fn()
+		const onExtraChange = vi.fn()
+		render(
+			<FilterBar
+				filters={filters}
+				onChange={onChange}
+				extraSort={{
+					options: extraOptions,
+					value: extraValue,
+					onChange: onExtraChange,
+				}}
+			/>,
+		)
+		return { user, onChange, onExtraChange }
+	}
+
+	it('should list the extra options after the normal sorts', async () => {
+		const { user } = setupExtra()
+
+		await user.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
+
+		const labels = screen
+			.getAllByRole('option')
+			.map((option) => option.textContent)
+		expect(labels).toEqual([
+			'Padrão',
+			'Nome',
+			'ATK',
+			'DEF',
+			'Nível',
+			'Extra: do menor ao maior',
+			'Extra: do maior ao menor',
+		])
+	})
+
+	it('should NOT show the extra options without the prop (Marketplace)', async () => {
+		const { user } = setup()
+
+		await user.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
+
+		expect(screen.queryByRole('option', { name: /Extra/ })).toBeNull()
+	})
+
+	it('should report the extra option and clear the normal sort', async () => {
+		const { user, onChange, onExtraChange } = setupExtra({
+			sort: 'atk',
+			attribute: 'DARK',
+		})
+
+		await chooseOption(user, 'Ordenar por', 'Extra: do menor ao maior')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('x-asc')
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({ attribute: 'DARK' })
+	})
+
+	it('should not touch the normal filters when there is no normal sort to clear', async () => {
+		const { user, onChange, onExtraChange } = setupExtra({ attribute: 'DARK' })
+
+		await chooseOption(user, 'Ordenar por', 'Extra: do menor ao maior')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('x-asc')
+		expect(onChange).not.toHaveBeenCalled()
+	})
+
+	it('should clear the extra option when a normal sort is chosen', async () => {
+		const { user, onChange, onExtraChange } = setupExtra({}, 'x-asc')
+
+		await chooseOption(user, 'Ordenar por', 'ATK')
+
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('')
+		expect(onChange).toHaveBeenCalledWith({ sort: 'atk' })
+	})
+
+	it('should clear both when "Padrão" is chosen', async () => {
+		const { user, onChange, onExtraChange } = setupExtra({}, 'x-asc')
+
+		await chooseOption(user, 'Ordenar por', 'Padrão')
+
+		expect(onExtraChange).toHaveBeenCalledWith('')
+		expect(onChange).toHaveBeenCalledWith({})
+	})
+
+	it('should show the short label of the chosen extra option on the pill', () => {
+		setupExtra({}, 'x-asc')
+
+		expect(
+			screen.getByRole('combobox', { name: 'Ordenar por' }),
+		).toHaveTextContent('Ordenar: Menor')
+	})
+
+	it('should fall back to the full label when there is no short one', () => {
+		setupExtra({}, 'x-desc')
+
+		expect(
+			screen.getByRole('combobox', { name: 'Ordenar por' }),
+		).toHaveTextContent('Ordenar: Extra: do maior ao menor')
+	})
+
+	it('should not show the extra sort as an active filter (no remove button)', () => {
+		setupExtra({}, 'x-asc')
+
+		expect(screen.queryByRole('button', { name: /Remover filtro/ })).toBeNull()
+		expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()
+	})
+})

@@ -172,8 +172,16 @@ describe('filterByBanStatus', () => {
 describe('BAN_SORT_OPTIONS / isBanSort', () => {
 	it('should offer both directions with readable labels', () => {
 		expect(BAN_SORT_OPTIONS).toEqual([
-			{ value: 'ban-asc', label: 'Banimento: semi-limitada → proibida' },
-			{ value: 'ban-desc', label: 'Banimento: proibida → semi-limitada' },
+			{
+				value: 'ban-asc',
+				label: 'Banimento: semi-limitada → proibida',
+				shortLabel: 'Semi → Proibida',
+			},
+			{
+				value: 'ban-desc',
+				label: 'Banimento: proibida → semi-limitada',
+				shortLabel: 'Proibida → Semi',
+			},
 		])
 	})
 

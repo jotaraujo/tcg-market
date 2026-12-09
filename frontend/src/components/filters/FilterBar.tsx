@@ -24,9 +24,19 @@ import {
 	SORT_OPTIONS,
 } from '@/types/filters'
 
+// Ordenações que a API não oferece e que a página aplica por conta própria (ex.: por
+// nível de banimento). Convivem com as normais no mesmo dropdown, uma de cada vez.
+export interface ExtraSort {
+	options: { value: string; label: string; shortLabel?: string }[]
+	// '' = nenhuma das extras está ativa
+	value: string
+	onChange: (value: string) => void
+}
+
 interface FilterBarProps {
 	filters: SelectableFilters
 	onChange: (filters: SelectableFilters) => void
+	extraSort?: ExtraSort
 }
 
 interface FilterPillProps {
@@ -129,7 +139,7 @@ const FilterPill = ({
 	)
 }
 
-const FilterBar = ({ filters, onChange }: FilterBarProps) => {
+const FilterBar = ({ filters, onChange, extraSort }: FilterBarProps) => {
 	const hasActiveFilter = countActiveFilters(filters) > 0
 	// Spell e Trap não têm atributo nem nível: em vez de desabilitar sem
 	// explicação, as pílulas somem (a API devolveria "nenhuma carta" de qualquer jeito).
@@ -139,6 +149,20 @@ const FilterBar = ({ filters, onChange }: FilterBarProps) => {
 		onChange(setFilter(filters, key, value))
 	const remove = (key: keyof SelectableFilters) => () =>
 		onChange(setFilter(filters, key, ''))
+
+	// Só uma ordenação vale por vez: escolher uma extra limpa a normal e vice-versa.
+	const activeExtra = extraSort?.options.find(
+		(option) => option.value === extraSort.value,
+	)
+	const changeSort = (next: string) => {
+		if (extraSort?.options.some((option) => option.value === next)) {
+			extraSort.onChange(next)
+			if (filters.sort !== undefined) onChange(setFilter(filters, 'sort', ''))
+			return
+		}
+		if (extraSort?.value) extraSort.onChange('')
+		change('sort')(next)
+	}
 
 	return (
 		// Uma linha só. No celular ela rola na horizontal (o padding dá espaço
@@ -246,11 +270,13 @@ const FilterBar = ({ filters, onChange }: FilterBarProps) => {
 			<FilterPill
 				label='Ordenar por'
 				text='Ordenar'
-				value={filters.sort ?? ''}
+				value={activeExtra?.value ?? filters.sort ?? ''}
 				valueLabel={
-					SORT_OPTIONS.find(({ value }) => value === filters.sort)?.label
+					activeExtra
+						? (activeExtra.shortLabel ?? activeExtra.label)
+						: SORT_OPTIONS.find(({ value }) => value === filters.sort)?.label
 				}
-				onChange={change('sort')}
+				onChange={changeSort}
 				emptyLabel='Padrão'
 				icon={ArrowUpDown}
 				className='md:ml-auto'
@@ -260,6 +286,16 @@ const FilterBar = ({ filters, onChange }: FilterBarProps) => {
 						{label}
 					</SelectItem>
 				))}
+				{extraSort && (
+					<>
+						<SelectSeparator />
+						{extraSort.options.map(({ value, label }) => (
+							<SelectItem key={value} value={value}>
+								{label}
+							</SelectItem>
+						))}
+					</>
+				)}
 			</FilterPill>
 		</div>
 	)

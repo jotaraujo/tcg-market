@@ -41,9 +41,22 @@ const BAN_STATUS_RANK: Record<BanStatus, number> = {
 // `ban-asc`: da menos restrita (semi-limitada) à mais (proibida); `ban-desc`, o inverso.
 export type BanSort = 'ban-asc' | 'ban-desc'
 
-export const BAN_SORT_OPTIONS: { value: BanSort; label: string }[] = [
-	{ value: 'ban-asc', label: 'Banimento: semi-limitada → proibida' },
-	{ value: 'ban-desc', label: 'Banimento: proibida → semi-limitada' },
+// `shortLabel` cabe na pílula do dropdown; `label` é o texto completo da lista.
+export const BAN_SORT_OPTIONS: {
+	value: BanSort
+	label: string
+	shortLabel: string
+}[] = [
+	{
+		value: 'ban-asc',
+		label: 'Banimento: semi-limitada → proibida',
+		shortLabel: 'Semi → Proibida',
+	},
+	{
+		value: 'ban-desc',
+		label: 'Banimento: proibida → semi-limitada',
+		shortLabel: 'Proibida → Semi',
+	},
 ]
 
 export const isBanSort = (value: unknown): value is BanSort =>
