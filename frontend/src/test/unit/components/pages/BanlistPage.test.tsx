@@ -122,8 +122,12 @@ describe('BanlistPage', () => {
 		])
 		renderWithClient(<BanlistPage format='ocg' onChangeFormat={vi.fn()} />)
 
-		expect(await screen.findByText('Limitada')).toBeInTheDocument()
-		expect(screen.queryByText('Proibida')).not.toBeInTheDocument()
+		expect(
+			await screen.findByRole('img', { name: 'Limitada' }),
+		).toBeInTheDocument()
+		expect(
+			screen.queryByRole('img', { name: 'Proibida' }),
+		).not.toBeInTheDocument()
 	})
 
 	it('should combine the filters with the banlist in the same request', async () => {

@@ -160,25 +160,25 @@ describe('CardItem', () => {
 			['Forbidden', 'Proibida'],
 			['Limited', 'Limitada'],
 			['Semi-Limited', 'Semi-limitada'],
-		] as const)('should show "%s" as the label "%s"', (status, label) => {
+		] as const)('should show the "%s" icon, named "%s"', (status, name) => {
 			render(<CardItem card={card} image={image} banStatus={status} />)
 
-			expect(screen.getByText(label)).toBeInTheDocument()
+			expect(screen.getByRole('img', { name })).toBeInTheDocument()
 		})
 
-		it('should not show any status without a banStatus', () => {
+		it('should not show any status icon without a banStatus', () => {
 			render(<CardItem card={card} image={image} />)
 
 			expect(
-				screen.queryByText(/proibida|limitada|semi-limitada/i),
+				screen.queryByRole('img', { name: /proibida|limitada/i }),
 			).not.toBeInTheDocument()
 		})
 
-		it('should not show any status when banStatus is null', () => {
+		it('should not show any status icon when banStatus is null', () => {
 			render(<CardItem card={card} image={image} banStatus={null} />)
 
 			expect(
-				screen.queryByText(/proibida|limitada|semi-limitada/i),
+				screen.queryByRole('img', { name: /proibida|limitada/i }),
 			).not.toBeInTheDocument()
 		})
 	})

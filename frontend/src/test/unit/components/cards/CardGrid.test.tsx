@@ -247,7 +247,9 @@ describe('CardGrid', () => {
 		renderWithClient(<CardGrid filters={{ banlist: 'tcg' }} />)
 		await screen.findByText('Pot of Greed')
 
-		expect(screen.queryByText(/proibida|limitada/i)).not.toBeInTheDocument()
+		expect(
+			screen.queryByRole('img', { name: /proibida|limitada/i }),
+		).not.toBeInTheDocument()
 	})
 
 	describe('câmbio USD → R$', () => {

@@ -1,4 +1,4 @@
-import { BAN_STATUS_LABELS } from '@/lib/banlist'
+import BanStatusIcon from '@/components/banlist/BanStatusIcon'
 import { getCardPriceUsd } from '@/lib/pricing'
 import type { BanStatus, Card, CardImage } from '@/types/card'
 
@@ -8,15 +8,8 @@ interface CardItemProps {
 	rate?: number
 	// Cartas da primeira dobra: imagem carregada na hora (melhora o LCP).
 	priority?: boolean
-	// Só a página da banlist informa. O texto carrega o significado; a cor só reforça.
+	// Só a página da banlist informa.
 	banStatus?: BanStatus | null
-}
-
-// Do mais grave ao mais leve. O coração fica no canto direito, o status no esquerdo.
-const BAN_BADGE_CLASSES: Record<BanStatus, string> = {
-	Forbidden: 'border-danger text-danger',
-	Limited: 'border-brand-hover text-ink',
-	'Semi-Limited': 'border-rule text-ink-2',
 }
 
 const formatUsd = new Intl.NumberFormat('en-US', {
@@ -74,11 +67,11 @@ const CardItem = ({
 					/>
 				)}
 				{banStatus && (
-					<span
-						className={`absolute left-xs top-xs rounded-pill border bg-paper/85 px-xs py-2xs text-xs font-semibold ${BAN_BADGE_CLASSES[banStatus]}`}
-					>
-						{BAN_STATUS_LABELS[banStatus]}
-					</span>
+					// O coração fica no canto direito, o selo da banlist no esquerdo.
+					<BanStatusIcon
+						status={banStatus}
+						className='absolute left-xs top-xs size-9 drop-shadow-md'
+					/>
 				)}
 			</div>
 			<div className='flex flex-col grow gap-sm'>
