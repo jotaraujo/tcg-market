@@ -58,6 +58,17 @@ describe('useBanlistCards', () => {
 		expect(calls[0].has('num')).toBe(false)
 	})
 
+	it('should ask for name order by default', async () => {
+		const calls = serve()
+
+		renderHook(() => useBanlistCards({ format: 'tcg', filters: {} }), {
+			wrapper,
+		})
+
+		await waitFor(() => expect(calls).toHaveLength(1))
+		expect(calls[0].get('sort')).toBe('name')
+	})
+
 	it('should keep only the chosen status, WITHOUT sending it to the API', async () => {
 		const calls = serve()
 
@@ -67,7 +78,7 @@ describe('useBanlistCards', () => {
 		)
 
 		await waitFor(() => expect(names(result.current.data)).toEqual(['B']))
-		expect([...calls[0].keys()].sort()).toEqual(['banlist'])
+		expect([...calls[0].keys()].sort()).toEqual(['banlist', 'sort'])
 	})
 
 	it('should sort by ban level and ask the API for name order as the tie-break', async () => {
@@ -122,15 +133,16 @@ describe('useBanlistCards', () => {
 
 		const { result, rerender } = renderHook(
 			(props: Parameters<typeof useBanlistCards>[0]) => useBanlistCards(props),
-			{
-				wrapper,
-				initialProps: { format: 'tcg', filters: {}, sort: 'ban-asc' },
-			},
+			{ wrapper, initialProps: { format: 'tcg', filters: {} } },
 		)
+		await waitFor(() =>
+			expect(names(result.current.data)).toEqual(['A', 'B', 'C']),
+		)
+
+		rerender({ format: 'tcg', filters: {}, sort: 'ban-asc' })
 		await waitFor(() =>
 			expect(names(result.current.data)).toEqual(['C', 'B', 'A']),
 		)
-
 		rerender({
 			format: 'tcg',
 			filters: {},

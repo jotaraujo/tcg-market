@@ -27,9 +27,13 @@ export const useBanlistCards = ({
 	status,
 	sort,
 }: BanlistQuery) => {
-	// Ordenar por banimento precisa de um desempate estável dentro de cada status:
-	// pede-se à API a ordem por nome, que o sort estável preserva.
-	const apiFilters = sort ? { ...filters, sort: 'name' as const } : filters
+	// A banlist sai por nome por padrão. Isso também é o desempate da ordenação por
+	// banimento (o sort estável preserva a ordem de entrada dentro de cada status) e mantém
+	// a chave da query igual ao alternar a ordenação: trocá-la nunca refaz a chamada.
+	const apiFilters = {
+		...filters,
+		sort: sort ? ('name' as const) : (filters.sort ?? ('name' as const)),
+	}
 
 	return useQuery({
 		queryKey: ['banlist', format, apiFilters],
