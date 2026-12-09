@@ -1,22 +1,9 @@
 import { useState } from 'react'
+import ProfileFavorites from '@/components/profile/ProfileFavorites'
 import ProfileIdentity from '@/components/profile/ProfileIdentity'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
 import { useMe } from '@/hooks/useMe'
-
-interface ProfileRowProps {
-	label: string
-	children: React.ReactNode
-}
-
-const ProfileRow = ({ label, children }: ProfileRowProps) => (
-	<div className='flex flex-col gap-2xs'>
-		<dt className='text-xs font-medium uppercase tracking-widest text-ink-2'>
-			{label}
-		</dt>
-		<dd className='text-base text-ink'>{children}</dd>
-	</div>
-)
 
 const ProfilePage = () => {
 	const { user, signOut } = useAuth()
@@ -45,38 +32,38 @@ const ProfilePage = () => {
 	const name = me.data?.name ?? user.name ?? (me.isPending ? undefined : null)
 
 	return (
-		<section className='mx-auto flex w-full max-w-96 flex-col gap-lg px-md py-xl'>
-			<ProfileIdentity
-				user={user}
-				name={name}
-				onSignOut={handleSignOut}
-				signingOut={signingOut}
-				signOutFailed={signOutFailed}
-			>
-				{me.isError && (
-					<div className='flex flex-col items-start gap-sm'>
-						<p className='text-sm text-ink'>
-							Não foi possível carregar seu perfil.
-						</p>
-						<Button
-							variant='outline'
-							disabled={me.isRefetching}
-							onClick={() => me.refetch()}
-						>
-							Tentar novamente
-						</Button>
-					</div>
-				)}
-			</ProfileIdentity>
+		<section className='mx-auto w-full max-w-288 px-md py-xl'>
+			{/* min-w-0: sem isso o conteúdo largo de uma coluna estica a grade. */}
+			<div className='grid items-start gap-lg lg:grid-cols-12'>
+				<div className='min-w-0 lg:sticky lg:top-3xl lg:col-span-4'>
+					<ProfileIdentity
+						user={user}
+						name={name}
+						onSignOut={handleSignOut}
+						signingOut={signingOut}
+						signOutFailed={signOutFailed}
+					>
+						{me.isError && (
+							<div className='flex flex-col items-start gap-sm'>
+								<p className='text-sm text-ink'>
+									Não foi possível carregar seu perfil.
+								</p>
+								<Button
+									variant='outline'
+									disabled={me.isRefetching}
+									onClick={() => me.refetch()}
+								>
+									Tentar novamente
+								</Button>
+							</div>
+						)}
+					</ProfileIdentity>
+				</div>
 
-			{/* Provisório: a peça 4 troca isto pelo valor dos favoritos. */}
-			{me.data && (
-				<dl className='flex flex-col gap-md'>
-					<ProfileRow label='Cartas favoritas'>
-						{me.data.favoritesCount}
-					</ProfileRow>
-				</dl>
-			)}
+				<div className='min-w-0 lg:col-span-8'>
+					<ProfileFavorites />
+				</div>
+			</div>
 		</section>
 	)
 }

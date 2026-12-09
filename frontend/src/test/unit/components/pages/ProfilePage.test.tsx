@@ -44,9 +44,6 @@ describe('ProfilePage', () => {
 			}),
 		).toBeInTheDocument()
 		expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
-		expect(
-			screen.getByText(String(meFixture.favoritesCount)),
-		).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: /^sair$/i })).toBeInTheDocument()
 	})
 
@@ -76,10 +73,10 @@ describe('ProfilePage', () => {
 		server.use(http.get('*/api/me', () => delay('infinite')))
 		renderApp('/profile')
 
+		// Se o nome esperasse o perfil, no lugar do título estaria um esqueleto.
 		expect(
 			await screen.findByRole('heading', { level: 1, name: 'Ana da Sessão' }),
 		).toBeInTheDocument()
-		expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument()
 	})
 
 	it('should prefer the profile name over the session name once it arrives', async () => {
@@ -117,7 +114,6 @@ describe('ProfilePage', () => {
 				name: /nome não informado/i,
 			}),
 		).toBeInTheDocument()
-		expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument()
 	})
 
 	it('should keep the identity on screen when the profile fails to load', async () => {
@@ -151,6 +147,8 @@ describe('ProfilePage', () => {
 		renderApp('/profile')
 
 		expect(await screen.findAllByTestId('skeleton')).not.toHaveLength(0)
+		// A página tem outros esqueletos (favoritos): o do nome se prova pelo título ausente.
+		expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
 		// Sair não depende do carregamento: dá para sair mesmo se o perfil demorar.
 		expect(screen.getByRole('button', { name: /^sair$/i })).toBeInTheDocument()
 	})
