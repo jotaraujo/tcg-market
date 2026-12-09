@@ -1,4 +1,5 @@
 import BanStatusIcon from '@/components/banlist/BanStatusIcon'
+import { formatBrl, formatUsd } from '@/lib/currency'
 import { getCardPriceUsd } from '@/lib/pricing'
 import type { BanStatus, Card, CardImage } from '@/types/card'
 
@@ -11,16 +12,6 @@ interface CardItemProps {
 	// Só a página da banlist informa.
 	banStatus?: BanStatus | null
 }
-
-const formatUsd = new Intl.NumberFormat('en-US', {
-	style: 'currency',
-	currency: 'USD',
-})
-
-const formatBrl = new Intl.NumberFormat('pt-BR', {
-	style: 'currency',
-	currency: 'BRL',
-})
 
 const CardItem = ({
 	card,
