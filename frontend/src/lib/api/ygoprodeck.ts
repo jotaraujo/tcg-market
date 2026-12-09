@@ -1,4 +1,4 @@
-import type { CardApiResponse } from '@/types/card'
+import type { Card, CardApiResponse } from '@/types/card'
 import type { CardFilters } from '@/types/filters'
 import type { YgoSet } from '@/types/set'
 import { buildCardQuery } from '../buildCardQuery'
@@ -54,6 +54,49 @@ export const fetchCards = async (
 			? error
 			: new Error('Erro desconhecido ao buscar cartas da API')
 	}
+}
+
+// Ids por chamada. O teto de favoritos (200) vira no máximo 4 chamadas, bem abaixo do
+// limite da API (20 req/s; estourar bloqueia por 1 hora).
+const IDS_PER_REQUEST = 50
+
+const chunk = <T>(items: T[], size: number): T[][] =>
+	Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+		items.slice(i * size, i * size + size),
+	)
+
+// Cartas de uma lista de ids (a página de favoritos). Regras medidas na API real:
+// - `id=a,b,c` aceita vários ids separados por vírgula;
+// - id inexistente no meio é omitido (200 só com as que existem);
+// - se NENHUM existe, a API responde 400 "No card matching…" (aqui vira lista vazia);
+// - a ordem da resposta NÃO é a do pedido, então reordenamos pela dos ids;
+// - lista vazia → zero lotes → nenhuma chamada.
+export const fetchCardsByIds = async (
+	ids: string[],
+	signal?: AbortSignal,
+): Promise<Card[]> => {
+	const batches = await Promise.all(
+		chunk(ids, IDS_PER_REQUEST).map(async (batch): Promise<Card[]> => {
+			const response = await fetch(`${BASE_URL}?id=${batch.join(',')}`, {
+				signal,
+			})
+
+			if (!response.ok) {
+				if (response.status === 400 && (await isNoCardFoundError(response))) {
+					return []
+				}
+				throw new Error(
+					`Erro ao buscar cartas: ${response.status} ${response.statusText}`,
+				)
+			}
+
+			const body: CardApiResponse = await response.json()
+			return body.data
+		}),
+	)
+
+	const byId = new Map(batches.flat().map((card) => [String(card.id), card]))
+	return ids.flatMap((id) => byId.get(id) ?? [])
 }
 
 // Lista de coleções (sem paginação e sem quota): ~1.000 itens em uma chamada

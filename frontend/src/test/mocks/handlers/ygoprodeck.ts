@@ -8,6 +8,21 @@ const DEFAULT_PAGE_SIZE = 20
 export const ygoprodeckHandlers = [
 	http.get('https://db.ygoprodeck.com/api/v7/cardinfo.php', ({ request }) => {
 		const params = new URL(request.url).searchParams
+		// `id=a,b,c`: só as que existem, NA ORDEM DA FIXTURE (a API real também não respeita a
+		// ordem do pedido). Nenhuma existente → 400, como a API de verdade.
+		const idParam = params.get('id')
+		if (idParam) {
+			const wanted = new Set(idParam.split(','))
+			const found = cardsFixture.filter((card) => wanted.has(String(card.id)))
+			if (found.length === 0) {
+				return HttpResponse.json(
+					{ error: 'No card matching your query was found in the database.' },
+					{ status: 400 },
+				)
+			}
+			return HttpResponse.json({ data: found })
+		}
+
 		const offset = Number(params.get('offset') ?? 0)
 		const num = Number(params.get('num') ?? DEFAULT_PAGE_SIZE)
 
