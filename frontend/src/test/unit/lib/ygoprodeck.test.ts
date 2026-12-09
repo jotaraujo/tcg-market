@@ -1,6 +1,11 @@
 import { HttpResponse, http } from 'msw'
 import { describe, expect, it } from 'vitest'
-import { fetchCards, fetchCardsByIds, fetchSets } from '@/lib/api/ygoprodeck'
+import {
+	fetchAllCards,
+	fetchCards,
+	fetchCardsByIds,
+	fetchSets,
+} from '@/lib/api/ygoprodeck'
 import { SETS_URL, setsFixture } from '@/test/mocks/fixtures/sets'
 import { server } from '@/test/mocks/server'
 
@@ -158,5 +163,61 @@ describe('fetchCardsByIds', () => {
 		)
 
 		await expect(fetchCardsByIds(['5'])).rejects.toThrow()
+	})
+})
+
+describe('fetchAllCards', () => {
+	it('should ask for everything in ONE call, with no page size or offset', async () => {
+		const calls: URLSearchParams[] = []
+		server.use(
+			http.get(CARDINFO_URL, ({ request }) => {
+				calls.push(new URL(request.url).searchParams)
+				return HttpResponse.json({ data: [] })
+			}),
+		)
+
+		await fetchAllCards({ banlist: 'tcg', attribute: 'DARK', sort: 'name' })
+
+		expect(calls).toHaveLength(1)
+		expect(calls[0].get('banlist')).toBe('tcg')
+		expect(calls[0].get('attribute')).toBe('DARK')
+		expect(calls[0].get('sort')).toBe('name')
+		expect(calls[0].has('num')).toBe(false)
+		expect(calls[0].has('offset')).toBe(false)
+	})
+
+	it('should return the cards themselves, not the response envelope', async () => {
+		server.use(
+			http.get(CARDINFO_URL, () =>
+				HttpResponse.json({ data: [{ id: 1 }, { id: 2 }] }),
+			),
+		)
+
+		const cards = await fetchAllCards({ banlist: 'ocg' })
+
+		expect(cards.map((card) => card.id)).toEqual([1, 2])
+	})
+
+	it('should return an empty list when no card matches (the API answers 400)', async () => {
+		server.use(
+			http.get(CARDINFO_URL, () =>
+				HttpResponse.json(
+					{ error: 'No card matching your query was found in the database.' },
+					{ status: 400 },
+				),
+			),
+		)
+
+		await expect(fetchAllCards({ banlist: 'tcg', level: 12 })).resolves.toEqual(
+			[],
+		)
+	})
+
+	it('should reject on a real server error', async () => {
+		server.use(
+			http.get(CARDINFO_URL, () => new HttpResponse(null, { status: 500 })),
+		)
+
+		await expect(fetchAllCards({ banlist: 'tcg' })).rejects.toThrow()
 	})
 })

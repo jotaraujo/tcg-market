@@ -29,3 +29,52 @@ export const getBanStatus = (
 	card: Pick<Card, 'banlist_info'>,
 	format: BanFormat,
 ): BanStatus | null => card.banlist_info?.[`ban_${format}`] ?? null
+
+// Gravidade de cada status: quanto maior, mais restrita. A API não ordena nem filtra por
+// status, então isso é feito aqui, em memória (a banlist inteira tem ~250 cartas).
+const BAN_STATUS_RANK: Record<BanStatus, number> = {
+	'Semi-Limited': 1,
+	Limited: 2,
+	Forbidden: 3,
+}
+
+// `ban-asc`: da menos restrita (semi-limitada) à mais (proibida); `ban-desc`, o inverso.
+export type BanSort = 'ban-asc' | 'ban-desc'
+
+export const BAN_SORT_OPTIONS: { value: BanSort; label: string }[] = [
+	{ value: 'ban-asc', label: 'Banimento: semi-limitada → proibida' },
+	{ value: 'ban-desc', label: 'Banimento: proibida → semi-limitada' },
+]
+
+export const isBanSort = (value: unknown): value is BanSort =>
+	BAN_SORT_OPTIONS.some((option) => option.value === value)
+
+export const filterByBanStatus = <T extends Pick<Card, 'banlist_info'>>(
+	cards: T[],
+	format: BanFormat,
+	status?: BanStatus,
+): T[] =>
+	status ? cards.filter((card) => getBanStatus(card, format) === status) : cards
+
+// Estável: dentro do mesmo status a ordem que chegou (por nome, pedida à API) se mantém.
+// Quem não tem status neste formato vai sempre para o fim, em qualquer direção.
+export const sortByBanStatus = <T extends Pick<Card, 'banlist_info'>>(
+	cards: T[],
+	format: BanFormat,
+	sort: BanSort,
+): T[] => {
+	const direction = sort === 'ban-asc' ? 1 : -1
+	const rankOf = (card: T) => {
+		const status = getBanStatus(card, format)
+		return status === null ? null : BAN_STATUS_RANK[status]
+	}
+
+	return [...cards].sort((a, b) => {
+		const rankA = rankOf(a)
+		const rankB = rankOf(b)
+		if (rankA === rankB) return 0
+		if (rankA === null) return 1
+		if (rankB === null) return -1
+		return (rankA - rankB) * direction
+	})
+}
