@@ -1,0 +1,135 @@
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { delay, HttpResponse, http } from 'msw'
+import { resetAuth } from '@/lib/auth'
+import { watchSessionLoss } from '@/lib/watchSessionLoss'
+import { useAuthStore } from '@/stores/useAuthStore'
+import { meFixture } from '@/test/mocks/fixtures/me'
+import { server } from '@/test/mocks/server'
+import {
+	emitAuthEvent,
+	resetSupabaseMock,
+	sessionOf,
+	supabaseMock,
+} from '@/test/mocks/supabase'
+import { renderApp } from '@/test/renderApp'
+
+vi.mock('@/lib/supabase', async () => {
+	const { supabaseModule } = await import('@/test/mocks/supabase')
+	return supabaseModule
+})
+
+const pathnameOf = (router: ReturnType<typeof renderApp>['router']) =>
+	router.state.location.pathname
+
+beforeEach(() => {
+	resetSupabaseMock()
+	resetAuth()
+	useAuthStore.setState(useAuthStore.getInitialState(), true)
+	supabaseMock.auth.getSession.mockResolvedValue({
+		data: { session: sessionOf('u1', 'ana@exemplo.com') },
+		error: null,
+	})
+})
+
+describe('ProfilePage', () => {
+	it('should show the name, the email, the favorites count and the sign out button', async () => {
+		renderApp('/profile')
+
+		expect(
+			await screen.findByRole('heading', { name: /perfil/i }),
+		).toBeInTheDocument()
+		expect(
+			await screen.findByText(meFixture.name as string),
+		).toBeInTheDocument()
+		expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
+		expect(
+			screen.getByText(String(meFixture.favoritesCount)),
+		).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: /^sair$/i })).toBeInTheDocument()
+	})
+
+	it('should show placeholders while the profile loads', async () => {
+		server.use(http.get('*/api/me', () => delay('infinite')))
+		renderApp('/profile')
+
+		expect(await screen.findAllByTestId('skeleton')).not.toHaveLength(0)
+		// Sair não depende do carregamento: dá para sair mesmo se o perfil demorar.
+		expect(screen.getByRole('button', { name: /^sair$/i })).toBeInTheDocument()
+	})
+
+	it('should say so when the account has no name', async () => {
+		server.use(
+			http.get('*/api/me', () =>
+				HttpResponse.json({ ...meFixture, name: null }),
+			),
+		)
+		renderApp('/profile')
+
+		expect(await screen.findByText(/não informado/i)).toBeInTheDocument()
+	})
+
+	it('should explain the failure and let the user retry, keeping sign out available', async () => {
+		const user = userEvent.setup()
+		let failing = true
+		server.use(
+			http.get('*/api/me', () =>
+				failing
+					? HttpResponse.json(
+							{ error: { code: 'FORBIDDEN', message: 'x' } },
+							{ status: 403 },
+						)
+					: HttpResponse.json(meFixture),
+			),
+		)
+		renderApp('/profile')
+
+		expect(
+			await screen.findByText(/não foi possível carregar seu perfil/i),
+		).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: /^sair$/i })).toBeInTheDocument()
+
+		failing = false
+		await user.click(screen.getByRole('button', { name: /tentar novamente/i }))
+
+		expect(
+			await screen.findByText(meFixture.name as string),
+		).toBeInTheDocument()
+	})
+
+	it('should sign out and land on the login page when clicking "Sair"', async () => {
+		const user = userEvent.setup()
+		// O Supabase real avisa o app com SIGNED_OUT; o mock precisa fazer o mesmo.
+		supabaseMock.auth.signOut.mockImplementation(async () => {
+			emitAuthEvent('SIGNED_OUT', null)
+			return { error: null }
+		})
+		const { router } = renderApp('/profile')
+		// No app real o main.tsx liga isto; é ele que reage ao SIGNED_OUT e reavalia a guarda.
+		const stop = watchSessionLoss(router)
+		await screen.findByText(meFixture.name as string)
+
+		await user.click(screen.getByRole('button', { name: /^sair$/i }))
+
+		expect(supabaseMock.auth.signOut).toHaveBeenCalledTimes(1)
+		await waitFor(() => expect(pathnameOf(router)).toBe('/login'))
+		stop()
+	})
+
+	it('should warn when signing out fails and stay on the page', async () => {
+		const user = userEvent.setup()
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		supabaseMock.auth.signOut.mockResolvedValue({
+			error: { message: 'falhou', code: 'unexpected_failure' },
+		})
+		const { router } = renderApp('/profile')
+		await screen.findByText(meFixture.name as string)
+
+		await user.click(screen.getByRole('button', { name: /^sair$/i }))
+
+		expect(await screen.findByRole('alert')).toHaveTextContent(
+			/não foi possível sair/i,
+		)
+		expect(pathnameOf(router)).toBe('/profile')
+	})
+})
