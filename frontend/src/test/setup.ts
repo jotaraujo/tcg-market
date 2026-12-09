@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest'
+import { resetFavoritesMock } from './mocks/handlers/favorites'
 import { server } from './mocks/server'
 
 // O jsdom não implementa estas APIs de DOM que o Select do Radix usa para abrir
@@ -17,5 +18,8 @@ globalThis.ResizeObserver ??= class {
 }
 
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))
-afterEach(() => server.resetHandlers())
+afterEach(() => {
+	server.resetHandlers()
+	resetFavoritesMock()
+})
 afterAll(() => server.close())
