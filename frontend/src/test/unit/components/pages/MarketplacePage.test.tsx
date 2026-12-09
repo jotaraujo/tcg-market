@@ -9,7 +9,9 @@ import { chooseOption, renderWithClient } from '@/test/utils'
 
 // O coração tem testes próprios (FavoriteButton e CardGridFavorites) e precisa do roteador
 // de verdade; aqui o roteador é um mock, então o botão sai de cena.
-vi.mock('@/components/favorites/FavoriteButton', () => ({ default: () => null }))
+vi.mock('@/components/favorites/FavoriteButton', () => ({
+	default: () => null,
+}))
 
 // O jsdom não tem IntersectionObserver e a paginação não é o foco aqui.
 vi.mock('@/hooks/useIntersectionObserver', () => ({
@@ -75,6 +77,46 @@ describe('MarketplacePage', () => {
 		)
 		// a paginação continua valendo junto com os filtros
 		expect(lastSearch(searches)?.get('offset')).toBe('0')
+	})
+
+	it('should sort on the server and invert the direction from the pill button', async () => {
+		const searches = recordRequests()
+		renderWithClient(<MarketplacePage />)
+		await waitFor(() => expect(searches.length).toBeGreaterThan(0))
+
+		await chooseOption(user, 'Ordenar por', 'Nome')
+		await waitFor(() => expect(lastSearch(searches)?.get('sort')).toBe('name'))
+		expect(lastSearch(searches)?.get('sortorder')).toBe('asc')
+
+		await user.click(
+			screen.getByRole('button', { name: 'Inverter a ordem (A → Z)' }),
+		)
+
+		await waitFor(() =>
+			expect(lastSearch(searches)?.get('sortorder')).toBe('desc'),
+		)
+		expect(lastSearch(searches)?.get('sort')).toBe('name')
+		// ordenar de novo recomeça do topo da lista
+		expect(lastSearch(searches)?.get('offset')).toBe('0')
+	})
+
+	it('should keep the sort and its direction when the filters are cleared', async () => {
+		recordRequests()
+		renderWithClient(<MarketplacePage />)
+		await chooseOption(user, 'Ordenar por', 'ATK')
+		await chooseOption(user, 'Atributo', 'WATER')
+
+		await user.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+
+		expect(
+			screen.getByRole('combobox', { name: 'Atributo' }),
+		).toHaveTextContent(/^Atributo$/)
+		expect(
+			screen.getByRole('combobox', { name: 'Ordenar por' }),
+		).toHaveTextContent('Ordenar: ATK')
+		expect(
+			screen.getByRole('button', { name: 'Inverter a ordem (Maior → menor)' }),
+		).toBeInTheDocument()
 	})
 
 	it('should combine the filters with the search term', async () => {

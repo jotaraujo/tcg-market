@@ -5,15 +5,15 @@ import { useBanlistCards } from '@/hooks/useBanlistCards'
 import { useExchange } from '@/hooks/useExchange'
 import { useIncrementalList } from '@/hooks/useIncrementalList'
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver'
-import type { BanFormat, BanSort } from '@/lib/banlist'
+import type { BanFormat } from '@/lib/banlist'
 import type { BanStatus, CardApiResponse } from '@/types/card'
-import type { CardFilters } from '@/types/filters'
+import type { CardFilters, SortOrder } from '@/types/filters'
 
 interface BanlistGridProps {
 	format: BanFormat
 	filters: Omit<CardFilters, 'num' | 'offset' | 'banlist'>
 	status?: BanStatus
-	sort?: BanSort
+	banOrder?: SortOrder
 }
 
 // Cartas da primeira dobra carregam a imagem na hora; o resto fica lazy.
@@ -66,7 +66,12 @@ const BanlistCardList = ({ cards, format, rate }: BanlistCardListProps) => {
 	)
 }
 
-const BanlistGrid = ({ format, filters, status, sort }: BanlistGridProps) => {
+const BanlistGrid = ({
+	format,
+	filters,
+	status,
+	banOrder,
+}: BanlistGridProps) => {
 	const {
 		data: cards,
 		isLoading,
@@ -74,7 +79,7 @@ const BanlistGrid = ({ format, filters, status, sort }: BanlistGridProps) => {
 		error,
 		refetch,
 		isFetching,
-	} = useBanlistCards({ format, filters, status, sort })
+	} = useBanlistCards({ format, filters, status, banOrder })
 	const { data: rate, isPending: ratePending } = useExchange()
 
 	if (isLoading || ratePending) {
@@ -119,7 +124,7 @@ const BanlistGrid = ({ format, filters, status, sort }: BanlistGridProps) => {
 	}
 
 	// A key reinicia a lista no 1º lote sempre que algo que a muda é trocado.
-	const listKey = JSON.stringify([format, filters, status, sort])
+	const listKey = JSON.stringify([format, filters, status, banOrder])
 
 	return (
 		<BanlistCardList key={listKey} cards={cards} format={format} rate={rate} />

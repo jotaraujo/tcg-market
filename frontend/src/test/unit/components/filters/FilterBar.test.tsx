@@ -225,16 +225,96 @@ describe('FilterBar', () => {
 	})
 })
 
-describe('FilterBar with extra sort options', () => {
-	const extraOptions = [
-		{ value: 'x-asc', label: 'Extra: do menor ao maior', shortLabel: 'Menor' },
-		{ value: 'x-desc', label: 'Extra: do maior ao menor' },
-	]
+describe('FilterBar sort direction', () => {
+	const flipButton = (label: string) =>
+		screen.queryByRole('button', { name: `Inverter a ordem (${label})` })
 
-	const setupExtra = (filters: SelectableFilters = {}, extraValue = '') => {
+	it('should not show the direction button without a sort field ("Padrão")', () => {
+		setup({ attribute: 'DARK' })
+
+		expect(
+			screen.queryByRole('button', { name: /Inverter a ordem/ }),
+		).toBeNull()
+	})
+
+	it.each([
+		[{ sort: 'name', sortorder: 'asc' }, 'A → Z'],
+		[{ sort: 'name', sortorder: 'desc' }, 'Z → A'],
+		[{ sort: 'atk', sortorder: 'desc' }, 'Maior → menor'],
+		[{ sort: 'level', sortorder: 'asc' }, 'Menor → maior'],
+	] as const)('should show the direction of %o as "%s"', (filters, label) => {
+		setup({ ...filters })
+
+		expect(flipButton(label)).toBeInTheDocument()
+	})
+
+	it('should assume the default direction of the field when none is stored', () => {
+		setup({ sort: 'def' })
+
+		expect(flipButton('Maior → menor')).toBeInTheDocument()
+	})
+
+	it('should invert the direction and keep the field and the other filters', async () => {
+		const { user, onChange } = setup({
+			attribute: 'DARK',
+			sort: 'name',
+			sortorder: 'asc',
+		})
+
+		await user.click(flipButton('A → Z') as HTMLElement)
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({
+			attribute: 'DARK',
+			sort: 'name',
+			sortorder: 'desc',
+		})
+	})
+
+	it('should invert back from descending', async () => {
+		const { user, onChange } = setup({ sort: 'atk', sortorder: 'desc' })
+
+		await user.click(flipButton('Maior → menor') as HTMLElement)
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({
+			sort: 'atk',
+			sortorder: 'asc',
+		})
+	})
+
+	it('should invert from the default direction when none is stored', async () => {
+		const { user, onChange } = setup({ sort: 'level' })
+
+		await user.click(flipButton('Maior → menor') as HTMLElement)
+
+		expect(onChange).toHaveBeenCalledExactlyOnceWith({
+			sort: 'level',
+			sortorder: 'asc',
+		})
+	})
+
+	it('should keep the direction button next to the sort pill, not as an option', async () => {
+		const { user } = setup({ sort: 'name', sortorder: 'asc' })
+
+		await user.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
+
+		// A direção não duplica a lista: continuam só os 4 campos (mais "Padrão")
+		expect(screen.getAllByRole('option')).toHaveLength(5)
+	})
+})
+
+describe('FilterBar with extra sort options', () => {
+	const extraOptions = [{ value: 'x', label: 'Extra' }]
+	const orderLabels = { asc: 'Do menor', desc: 'Do maior' }
+
+	const setupExtra = (
+		filters: SelectableFilters = {},
+		extraValue = '',
+		order: 'asc' | 'desc' = 'desc',
+	) => {
 		const user = userEvent.setup()
 		const onChange = vi.fn()
 		const onExtraChange = vi.fn()
+		const onExtraOrderChange = vi.fn()
 		render(
 			<FilterBar
 				filters={filters}
@@ -243,13 +323,16 @@ describe('FilterBar with extra sort options', () => {
 					options: extraOptions,
 					value: extraValue,
 					onChange: onExtraChange,
+					order,
+					onOrderChange: onExtraOrderChange,
+					orderLabels,
 				}}
 			/>,
 		)
-		return { user, onChange, onExtraChange }
+		return { user, onChange, onExtraChange, onExtraOrderChange }
 	}
 
-	it('should list the extra options after the normal sorts', async () => {
+	it('should list the extra option after the normal sorts', async () => {
 		const { user } = setupExtra()
 
 		await user.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
@@ -257,18 +340,10 @@ describe('FilterBar with extra sort options', () => {
 		const labels = screen
 			.getAllByRole('option')
 			.map((option) => option.textContent)
-		expect(labels).toEqual([
-			'Padrão',
-			'Nome',
-			'ATK',
-			'DEF',
-			'Nível',
-			'Extra: do menor ao maior',
-			'Extra: do maior ao menor',
-		])
+		expect(labels).toEqual(['Padrão', 'Nome', 'ATK', 'DEF', 'Nível', 'Extra'])
 	})
 
-	it('should NOT show the extra options without the prop (Marketplace)', async () => {
+	it('should NOT show the extra option without the prop (Marketplace)', async () => {
 		const { user } = setup()
 
 		await user.click(screen.getByRole('combobox', { name: 'Ordenar por' }))
@@ -279,26 +354,28 @@ describe('FilterBar with extra sort options', () => {
 	it('should report the extra option and clear the normal sort', async () => {
 		const { user, onChange, onExtraChange } = setupExtra({
 			sort: 'atk',
+			sortorder: 'desc',
 			attribute: 'DARK',
 		})
 
-		await chooseOption(user, 'Ordenar por', 'Extra: do menor ao maior')
+		await chooseOption(user, 'Ordenar por', 'Extra')
 
-		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('x-asc')
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('x')
+		// a direção da ordenação normal vai junto com o campo
 		expect(onChange).toHaveBeenCalledExactlyOnceWith({ attribute: 'DARK' })
 	})
 
 	it('should not touch the normal filters when there is no normal sort to clear', async () => {
 		const { user, onChange, onExtraChange } = setupExtra({ attribute: 'DARK' })
 
-		await chooseOption(user, 'Ordenar por', 'Extra: do menor ao maior')
+		await chooseOption(user, 'Ordenar por', 'Extra')
 
-		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('x-asc')
+		expect(onExtraChange).toHaveBeenCalledExactlyOnceWith('x')
 		expect(onChange).not.toHaveBeenCalled()
 	})
 
 	it('should clear the extra option when a normal sort is chosen', async () => {
-		const { user, onChange, onExtraChange } = setupExtra({}, 'x-asc')
+		const { user, onChange, onExtraChange } = setupExtra({}, 'x')
 
 		await chooseOption(user, 'Ordenar por', 'ATK')
 
@@ -308,7 +385,7 @@ describe('FilterBar with extra sort options', () => {
 	})
 
 	it('should clear both when "Padrão" is chosen', async () => {
-		const { user, onChange, onExtraChange } = setupExtra({}, 'x-asc')
+		const { user, onChange, onExtraChange } = setupExtra({}, 'x')
 
 		await chooseOption(user, 'Ordenar por', 'Padrão')
 
@@ -316,24 +393,58 @@ describe('FilterBar with extra sort options', () => {
 		expect(onChange).toHaveBeenCalledWith({})
 	})
 
-	it('should show the short label of the chosen extra option on the pill', () => {
-		setupExtra({}, 'x-asc')
+	it('should show the chosen extra option on the pill', () => {
+		setupExtra({}, 'x')
 
 		expect(
 			screen.getByRole('combobox', { name: 'Ordenar por' }),
-		).toHaveTextContent('Ordenar: Menor')
+		).toHaveTextContent('Ordenar: Extra')
 	})
 
-	it('should fall back to the full label when there is no short one', () => {
-		setupExtra({}, 'x-desc')
+	it('should show the direction of the extra sort next to the pill', () => {
+		setupExtra({}, 'x', 'desc')
 
 		expect(
-			screen.getByRole('combobox', { name: 'Ordenar por' }),
-		).toHaveTextContent('Ordenar: Extra: do maior ao menor')
+			screen.getByRole('button', { name: 'Inverter a ordem (Do maior)' }),
+		).toBeInTheDocument()
+	})
+
+	it('should not show the direction button while the extra sort is not chosen', () => {
+		setupExtra({}, '')
+
+		expect(
+			screen.queryByRole('button', { name: /Inverter a ordem/ }),
+		).toBeNull()
+	})
+
+	it('should invert the direction of the extra sort without touching the filters', async () => {
+		const { user, onChange, onExtraChange, onExtraOrderChange } = setupExtra(
+			{},
+			'x',
+			'desc',
+		)
+
+		await user.click(
+			screen.getByRole('button', { name: 'Inverter a ordem (Do maior)' }),
+		)
+
+		expect(onExtraOrderChange).toHaveBeenCalledExactlyOnceWith('asc')
+		expect(onChange).not.toHaveBeenCalled()
+		expect(onExtraChange).not.toHaveBeenCalled()
+	})
+
+	it('should invert back from ascending', async () => {
+		const { user, onExtraOrderChange } = setupExtra({}, 'x', 'asc')
+
+		await user.click(
+			screen.getByRole('button', { name: 'Inverter a ordem (Do menor)' }),
+		)
+
+		expect(onExtraOrderChange).toHaveBeenCalledExactlyOnceWith('desc')
 	})
 
 	it('should not show the extra sort as an active filter (no remove button)', () => {
-		setupExtra({}, 'x-asc')
+		setupExtra({}, 'x')
 
 		expect(screen.queryByRole('button', { name: /Remover filtro/ })).toBeNull()
 		expect(screen.queryByRole('button', { name: 'Limpar filtros' })).toBeNull()

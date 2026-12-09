@@ -1,12 +1,14 @@
 import {
 	BAN_FORMATS,
+	BAN_SORT_FIELD,
 	BAN_SORT_OPTIONS,
+	BAN_SORT_ORDER_LABELS,
 	BAN_STATUS_LABELS,
 	BAN_STATUS_OPTIONS,
 	DEFAULT_BAN_FORMAT,
+	DEFAULT_BAN_SORT_ORDER,
 	filterByBanStatus,
 	getBanStatus,
-	isBanSort,
 	isBanStatus,
 	parseBanFormat,
 	sortByBanStatus,
@@ -94,8 +96,8 @@ const names = (cards: { name: string }[]) => cards.map((c) => c.name)
 describe('sortByBanStatus', () => {
 	const cards = [forbidden, limited, semi, limited2]
 
-	it('should go from semi-limited to forbidden in "ban-asc"', () => {
-		expect(names(sortByBanStatus(cards, 'tcg', 'ban-asc'))).toEqual([
+	it('should go from semi-limited to forbidden in "asc"', () => {
+		expect(names(sortByBanStatus(cards, 'tcg', 'asc'))).toEqual([
 			'C',
 			'B',
 			'D',
@@ -103,8 +105,8 @@ describe('sortByBanStatus', () => {
 		])
 	})
 
-	it('should go from forbidden to semi-limited in "ban-desc"', () => {
-		expect(names(sortByBanStatus(cards, 'tcg', 'ban-desc'))).toEqual([
+	it('should go from forbidden to semi-limited in "desc"', () => {
+		expect(names(sortByBanStatus(cards, 'tcg', 'desc'))).toEqual([
 			'A',
 			'B',
 			'D',
@@ -113,35 +115,32 @@ describe('sortByBanStatus', () => {
 	})
 
 	it('should keep the incoming order inside the same status (the API sorted by name)', () => {
-		const result = names(sortByBanStatus([limited2, limited], 'tcg', 'ban-asc'))
+		const result = names(sortByBanStatus([limited2, limited], 'tcg', 'asc'))
 
 		expect(result).toEqual(['D', 'B'])
 	})
 
 	it('should use the status of the chosen format', () => {
 		// No OCG: A = Limited, C = Forbidden.
-		expect(names(sortByBanStatus([forbidden, semi], 'ocg', 'ban-asc'))).toEqual(
-			['A', 'C'],
-		)
+		expect(names(sortByBanStatus([forbidden, semi], 'ocg', 'asc'))).toEqual([
+			'A',
+			'C',
+		])
 	})
 
 	it('should always put cards without status in this format at the end', () => {
 		expect(
-			names(
-				sortByBanStatus([noStatusInTcg, semi, forbidden], 'tcg', 'ban-asc'),
-			),
+			names(sortByBanStatus([noStatusInTcg, semi, forbidden], 'tcg', 'asc')),
 		).toEqual(['C', 'A', 'E'])
 		expect(
-			names(
-				sortByBanStatus([noStatusInTcg, semi, forbidden], 'tcg', 'ban-desc'),
-			),
+			names(sortByBanStatus([noStatusInTcg, semi, forbidden], 'tcg', 'desc')),
 		).toEqual(['A', 'C', 'E'])
 	})
 
 	it('should not mutate the list it receives', () => {
 		const input = [forbidden, semi]
 
-		sortByBanStatus(input, 'tcg', 'ban-asc')
+		sortByBanStatus(input, 'tcg', 'asc')
 
 		expect(names(input)).toEqual(['A', 'C'])
 	})
@@ -171,28 +170,22 @@ describe('filterByBanStatus', () => {
 	})
 })
 
-describe('BAN_SORT_OPTIONS / isBanSort', () => {
-	it('should offer both directions with short labels, most restricted first', () => {
+describe('ordenação por banimento no dropdown de ordenar', () => {
+	it('should be a single "Banimento" field, the direction comes from the button', () => {
 		expect(BAN_SORT_OPTIONS).toEqual([
-			{
-				value: 'ban-desc',
-				label: 'Mais restritas primeiro',
-				shortLabel: 'Mais restritas',
-			},
-			{
-				value: 'ban-asc',
-				label: 'Menos restritas primeiro',
-				shortLabel: 'Menos restritas',
-			},
+			{ value: BAN_SORT_FIELD, label: 'Banimento' },
 		])
 	})
 
-	it('should recognise only the two ban sorts', () => {
-		expect(isBanSort('ban-asc')).toBe(true)
-		expect(isBanSort('ban-desc')).toBe(true)
-		expect(isBanSort('name')).toBe(false)
-		expect(isBanSort('')).toBe(false)
-		expect(isBanSort(undefined)).toBe(false)
+	it('should start from the most restricted cards', () => {
+		expect(DEFAULT_BAN_SORT_ORDER).toBe('desc')
+	})
+
+	it('should name each direction by how restricted the first cards are', () => {
+		expect(BAN_SORT_ORDER_LABELS).toEqual({
+			desc: 'Mais restritas',
+			asc: 'Menos restritas',
+		})
 	})
 })
 

@@ -85,7 +85,7 @@ describe('useBanlistCards', () => {
 		const calls = serve()
 
 		const { result } = renderHook(
-			() => useBanlistCards({ format: 'tcg', filters: {}, sort: 'ban-asc' }),
+			() => useBanlistCards({ format: 'tcg', filters: {}, banOrder: 'asc' }),
 			{ wrapper },
 		)
 
@@ -93,14 +93,14 @@ describe('useBanlistCards', () => {
 			expect(names(result.current.data)).toEqual(['C', 'B', 'A']),
 		)
 		expect(calls[0].get('sort')).toBe('name')
-		expect(calls[0].get('sort')).not.toBe('ban-asc')
+		expect(calls[0].has('sortorder')).toBe(false)
 	})
 
-	it('should sort from the most to the least restricted in "ban-desc"', async () => {
+	it('should sort from the most to the least restricted in "desc"', async () => {
 		serve()
 
 		const { result } = renderHook(
-			() => useBanlistCards({ format: 'tcg', filters: {}, sort: 'ban-desc' }),
+			() => useBanlistCards({ format: 'tcg', filters: {}, banOrder: 'desc' }),
 			{ wrapper },
 		)
 
@@ -128,6 +128,42 @@ describe('useBanlistCards', () => {
 		expect(calls[0].get('sort')).toBe('atk')
 	})
 
+	it('should send the direction of the API sort as sortorder', async () => {
+		const calls = serve()
+
+		renderHook(
+			() =>
+				useBanlistCards({
+					format: 'tcg',
+					filters: { sort: 'atk', sortorder: 'desc' },
+				}),
+			{ wrapper },
+		)
+
+		await waitFor(() => expect(calls).toHaveLength(1))
+		expect(calls[0].get('sort')).toBe('atk')
+		expect(calls[0].get('sortorder')).toBe('desc')
+	})
+
+	it('should not send any direction to the API when sorting by ban level', async () => {
+		const calls = serve()
+
+		renderHook(
+			() =>
+				useBanlistCards({
+					format: 'tcg',
+					// resto de uma ordenação normal que a tela já teria limpado
+					filters: { sort: 'atk', sortorder: 'desc' },
+					banOrder: 'asc',
+				}),
+			{ wrapper },
+		)
+
+		await waitFor(() => expect(calls).toHaveLength(1))
+		expect(calls[0].get('sort')).toBe('name')
+		expect(calls[0].has('sortorder')).toBe(false)
+	})
+
 	it('should NOT call the API again when only the status or the ban sort changes', async () => {
 		const calls = serve()
 
@@ -139,18 +175,18 @@ describe('useBanlistCards', () => {
 			expect(names(result.current.data)).toEqual(['A', 'B', 'C']),
 		)
 
-		rerender({ format: 'tcg', filters: {}, sort: 'ban-asc' })
+		rerender({ format: 'tcg', filters: {}, banOrder: 'asc' })
 		await waitFor(() =>
 			expect(names(result.current.data)).toEqual(['C', 'B', 'A']),
 		)
 		rerender({
 			format: 'tcg',
 			filters: {},
-			sort: 'ban-asc',
+			banOrder: 'asc',
 			status: 'Forbidden',
 		})
 		await waitFor(() => expect(names(result.current.data)).toEqual(['A']))
-		rerender({ format: 'tcg', filters: {}, sort: 'ban-desc' })
+		rerender({ format: 'tcg', filters: {}, banOrder: 'desc' })
 		await waitFor(() =>
 			expect(names(result.current.data)).toEqual(['A', 'B', 'C']),
 		)

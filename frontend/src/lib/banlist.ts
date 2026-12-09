@@ -1,4 +1,5 @@
 import type { BanStatus, Card } from '@/types/card'
+import type { SortOrder } from '@/types/filters'
 
 // A banlist vigente existe em dois formatos oficiais. (A API também aceita `goat`, um
 // formato antigo, que não entra no produto.)
@@ -38,29 +39,17 @@ const BAN_STATUS_RANK: Record<BanStatus, number> = {
 	Forbidden: 3,
 }
 
-// `ban-asc`: da menos restrita (semi-limitada) à mais (proibida); `ban-desc`, o inverso.
-export type BanSort = 'ban-asc' | 'ban-desc'
+// A ordenação por banimento é um "campo" a mais no dropdown de ordenar, com a mesma
+// direção das outras: `desc` vai da mais restrita (proibida) à menos (semi-limitada).
+export const BAN_SORT_FIELD = 'ban'
+export const DEFAULT_BAN_SORT_ORDER: SortOrder = 'desc'
 
-// `shortLabel` cabe na pílula do dropdown; `label` é o texto completo da lista.
-export const BAN_SORT_OPTIONS: {
-	value: BanSort
-	label: string
-	shortLabel: string
-}[] = [
-	{
-		value: 'ban-desc',
-		label: 'Mais restritas primeiro',
-		shortLabel: 'Mais restritas',
-	},
-	{
-		value: 'ban-asc',
-		label: 'Menos restritas primeiro',
-		shortLabel: 'Menos restritas',
-	},
-]
+export const BAN_SORT_OPTIONS = [{ value: BAN_SORT_FIELD, label: 'Banimento' }]
 
-export const isBanSort = (value: unknown): value is BanSort =>
-	BAN_SORT_OPTIONS.some((option) => option.value === value)
+export const BAN_SORT_ORDER_LABELS: Record<SortOrder, string> = {
+	desc: 'Mais restritas',
+	asc: 'Menos restritas',
+}
 
 export const filterByBanStatus = <T extends Pick<Card, 'banlist_info'>>(
 	cards: T[],
@@ -74,9 +63,9 @@ export const filterByBanStatus = <T extends Pick<Card, 'banlist_info'>>(
 export const sortByBanStatus = <T extends Pick<Card, 'banlist_info'>>(
 	cards: T[],
 	format: BanFormat,
-	sort: BanSort,
+	order: SortOrder,
 ): T[] => {
-	const direction = sort === 'ban-asc' ? 1 : -1
+	const direction = order === 'asc' ? 1 : -1
 	const rankOf = (card: T) => {
 		const status = getBanStatus(card, format)
 		return status === null ? null : BAN_STATUS_RANK[status]

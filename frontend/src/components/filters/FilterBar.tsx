@@ -1,4 +1,10 @@
-import { ArrowUpDown, ChevronDown, type LucideIcon, X } from 'lucide-react'
+import {
+	ArrowDownUp,
+	ArrowUpDown,
+	ChevronDown,
+	type LucideIcon,
+	X,
+} from 'lucide-react'
 import {
 	Select,
 	SelectContent,
@@ -14,7 +20,13 @@ import {
 	isSpellOrTrap,
 	raceOptionsFor,
 	setFilter,
+	setSortOrder,
 } from '@/lib/filterRules'
+import {
+	DEFAULT_SORT_ORDER,
+	flipSortOrder,
+	SORT_ORDER_LABELS,
+} from '@/lib/sortOrder'
 import { cn } from '@/lib/utils'
 import { CARD_TYPES } from '@/types/card'
 import {
@@ -22,15 +34,21 @@ import {
 	LEVEL_OPTIONS,
 	type SelectableFilters,
 	SORT_OPTIONS,
+	type SortOrder,
 } from '@/types/filters'
 
 // Ordenações que a API não oferece e que a página aplica por conta própria (ex.: por
-// nível de banimento). Convivem com as normais no mesmo dropdown, uma de cada vez.
+// nível de banimento). Convivem com as normais no mesmo dropdown, uma de cada vez, e
+// também têm direção: o botão colado na pílula a inverte.
 export interface ExtraSort {
-	options: { value: string; label: string; shortLabel?: string }[]
+	options: { value: string; label: string }[]
 	// '' = nenhuma das extras está ativa
 	value: string
 	onChange: (value: string) => void
+	order: SortOrder
+	onOrderChange: (order: SortOrder) => void
+	// Texto de cada direção no botão ("Mais restritas")
+	orderLabels: Record<SortOrder, string>
 }
 
 // Um filtro a mais que a página aplica por conta própria (ex.: status na banlist), com a
@@ -67,6 +85,8 @@ interface FilterPillProps {
 	// Ícone mostrado quando não há valor ativo (padrão: seta de seleção)
 	icon?: LucideIcon
 	className?: string
+	// Controle colado depois do select, dentro da mesma pílula (ex.: a direção da ordenação)
+	trailing?: React.ReactNode
 	// <SelectItem>/<SelectGroup> com as opções reais
 	children: React.ReactNode
 }
@@ -87,6 +107,7 @@ const FilterPill = ({
 	emptyLabel,
 	icon: Icon = ChevronDown,
 	className,
+	trailing,
 	children,
 }: FilterPillProps) => {
 	const hasValue = value !== ''
@@ -111,7 +132,7 @@ const FilterPill = ({
 					aria-label={label}
 					className={cn(
 						'flex h-full min-w-0 cursor-pointer items-center gap-xs rounded-pill pl-sm outline-hidden',
-						isActive ? 'pr-xs' : 'pr-sm',
+						isActive || trailing ? 'pr-xs' : 'pr-sm',
 					)}
 				>
 					<span className='max-w-48 truncate'>
@@ -126,10 +147,12 @@ const FilterPill = ({
 							text
 						)}
 					</span>
-					{!isActive && (
+					{!isActive && !trailing && (
 						<Icon aria-hidden='true' className='size-4 shrink-0 text-ink-2' />
 					)}
 				</SelectTrigger>
+
+				{trailing}
 
 				{isActive && (
 					<button
@@ -181,6 +204,25 @@ const FilterBar = ({
 		if (extraSort?.value) extraSort.onChange('')
 		change('sort')(next)
 	}
+
+	// Direção da ordenação que vale agora (a extra ou a normal) e como invertê-la.
+	// Sem campo escolhido ("Padrão") não há direção, então não há botão.
+	const sortDirection = (() => {
+		if (extraSort && activeExtra) {
+			return {
+				label: extraSort.orderLabels[extraSort.order],
+				flip: () => extraSort.onOrderChange(flipSortOrder(extraSort.order)),
+			}
+		}
+		if (filters.sort) {
+			const order = filters.sortorder ?? DEFAULT_SORT_ORDER[filters.sort]
+			return {
+				label: SORT_ORDER_LABELS[filters.sort][order],
+				flip: () => onChange(setSortOrder(filters, flipSortOrder(order))),
+			}
+		}
+		return undefined
+	})()
 
 	return (
 		// Uma linha só. No celular ela rola na horizontal (o padding dá espaço
@@ -315,13 +357,26 @@ const FilterBar = ({
 				value={activeExtra?.value ?? filters.sort ?? ''}
 				valueLabel={
 					activeExtra
-						? (activeExtra.shortLabel ?? activeExtra.label)
+						? activeExtra.label
 						: SORT_OPTIONS.find(({ value }) => value === filters.sort)?.label
 				}
 				onChange={changeSort}
 				emptyLabel='Padrão'
 				icon={ArrowUpDown}
 				className='md:ml-auto'
+				trailing={
+					sortDirection && (
+						<button
+							type='button'
+							aria-label={`Inverter a ordem (${sortDirection.label})`}
+							onClick={sortDirection.flip}
+							className='inline-flex h-full shrink-0 cursor-pointer items-center gap-2xs rounded-r-pill border-l border-rule pr-sm pl-xs text-ink-2 transition-[color,scale] duration-(--dur-short) hover:text-ink focus-visible:outline-2 focus-visible:outline-focus active:scale-[0.96]'
+						>
+							<ArrowDownUp aria-hidden='true' className='size-4' />
+							<span className='whitespace-nowrap'>{sortDirection.label}</span>
+						</button>
+					)
+				}
 			>
 				{SORT_OPTIONS.map(({ value, label }) => (
 					<SelectItem key={value} value={value}>

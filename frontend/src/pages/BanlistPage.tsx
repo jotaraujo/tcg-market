@@ -4,15 +4,16 @@ import BanlistGrid from '@/components/banlist/BanlistGrid'
 import FilterBar from '@/components/filters/FilterBar'
 import { useSearchTerm } from '@/hooks/useSearchTerm'
 import {
+	BAN_SORT_FIELD,
 	BAN_SORT_OPTIONS,
+	BAN_SORT_ORDER_LABELS,
 	BAN_STATUS_OPTIONS,
 	type BanFormat,
-	type BanSort,
-	isBanSort,
+	DEFAULT_BAN_SORT_ORDER,
 	isBanStatus,
 } from '@/lib/banlist'
 import type { BanStatus } from '@/types/card'
-import type { SelectableFilters } from '@/types/filters'
+import type { SelectableFilters, SortOrder } from '@/types/filters'
 
 interface BanlistPageProps {
 	// Formato escolhido (vem da URL: /banlist?format=ocg)
@@ -26,7 +27,8 @@ const BanlistPage = ({ format, onChangeFormat }: BanlistPageProps) => {
 	const [filters, setFilters] = useState<SelectableFilters>({})
 	// Estes dois a API não entende: a página os aplica sobre a lista inteira.
 	const [status, setStatus] = useState<BanStatus | undefined>()
-	const [banSort, setBanSort] = useState<BanSort | undefined>()
+	// Sem direção = a ordenação por banimento não está escolhida.
+	const [banOrder, setBanOrder] = useState<SortOrder | undefined>()
 
 	return (
 		<section className='flex flex-col gap-lg w-full p-lg'>
@@ -47,8 +49,14 @@ const BanlistPage = ({ format, onChangeFormat }: BanlistPageProps) => {
 				}}
 				extraSort={{
 					options: BAN_SORT_OPTIONS,
-					value: banSort ?? '',
-					onChange: (value) => setBanSort(isBanSort(value) ? value : undefined),
+					value: banOrder ? BAN_SORT_FIELD : '',
+					onChange: (value) =>
+						setBanOrder(
+							value === BAN_SORT_FIELD ? DEFAULT_BAN_SORT_ORDER : undefined,
+						),
+					order: banOrder ?? DEFAULT_BAN_SORT_ORDER,
+					onOrderChange: setBanOrder,
+					orderLabels: BAN_SORT_ORDER_LABELS,
 				}}
 			/>
 			<div className='flex flex-1 min-h-0 overflow-hidden'>
@@ -56,7 +64,7 @@ const BanlistPage = ({ format, onChangeFormat }: BanlistPageProps) => {
 					format={format}
 					filters={{ ...filters, fname: term || undefined }}
 					status={status}
-					sort={banSort}
+					banOrder={banOrder}
 				/>
 			</div>
 		</section>

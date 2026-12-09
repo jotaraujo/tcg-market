@@ -221,35 +221,89 @@ describe('BanlistPage', () => {
 			expect(searches).toHaveLength(1)
 		})
 
-		it('should sort from semi-limited to forbidden, then the other way, without a new call', async () => {
+		it('should sort by ban level, most restricted first, and invert with the direction button, without a new call', async () => {
 			const searches = recordRequests(three)
 			renderWithClient(<BanlistPage format='tcg' onChangeFormat={vi.fn()} />)
 			await screen.findByText('A Forbidden')
 
-			await chooseOption(user, 'Ordenar por', 'Menos restritas primeiro')
-			expect(shownNames()).toEqual(['C Semi', 'B Limited', 'A Forbidden'])
+			await chooseOption(user, 'Ordenar por', 'Banimento')
+			expect(shownNames()).toEqual(['A Forbidden', 'B Limited', 'C Semi'])
 
-			await chooseOption(user, 'Ordenar por', 'Mais restritas primeiro')
+			await user.click(
+				screen.getByRole('button', {
+					name: 'Inverter a ordem (Mais restritas)',
+				}),
+			)
+			expect(shownNames()).toEqual(['C Semi', 'B Limited', 'A Forbidden'])
+			expect(
+				screen.getByRole('button', {
+					name: 'Inverter a ordem (Menos restritas)',
+				}),
+			).toBeInTheDocument()
+
+			await user.click(
+				screen.getByRole('button', {
+					name: 'Inverter a ordem (Menos restritas)',
+				}),
+			)
 			expect(shownNames()).toEqual(['A Forbidden', 'B Limited', 'C Semi'])
 
 			// Uma única chamada serve a tudo: a ordenação de banimento é feita em memória e
-			// a API só recebe o desempate por nome, nunca o valor `ban-*`.
+			// a API só recebe o desempate por nome, sem direção.
 			expect(searches).toHaveLength(1)
 			expect(searches[0].get('sort')).toBe('name')
+			expect(searches[0].has('sortorder')).toBe(false)
 		})
 
 		it('should let the normal sorts replace the ban sort', async () => {
 			const searches = recordRequests(three)
 			renderWithClient(<BanlistPage format='tcg' onChangeFormat={vi.fn()} />)
 			await screen.findByText('A Forbidden')
-			await chooseOption(user, 'Ordenar por', 'Menos restritas primeiro')
+			await chooseOption(user, 'Ordenar por', 'Banimento')
 
 			await chooseOption(user, 'Ordenar por', 'ATK')
 
 			await waitFor(() => expect(searches.at(-1)?.get('sort')).toBe('atk'))
+			expect(searches.at(-1)?.get('sortorder')).toBe('desc')
 			expect(
 				screen.getByRole('combobox', { name: 'Ordenar por' }),
 			).toHaveTextContent('Ordenar: ATK')
+			expect(
+				screen.getByRole('button', {
+					name: 'Inverter a ordem (Maior → menor)',
+				}),
+			).toBeInTheDocument()
+		})
+
+		it('should ask the API for the opposite direction when the button inverts a normal sort', async () => {
+			const searches = recordRequests(three)
+			renderWithClient(<BanlistPage format='tcg' onChangeFormat={vi.fn()} />)
+			await screen.findByText('A Forbidden')
+			await chooseOption(user, 'Ordenar por', 'Nome')
+			await waitFor(() => expect(searches.at(-1)?.get('sortorder')).toBe('asc'))
+
+			await user.click(
+				screen.getByRole('button', { name: 'Inverter a ordem (A → Z)' }),
+			)
+
+			await waitFor(() =>
+				expect(searches.at(-1)?.get('sortorder')).toBe('desc'),
+			)
+			expect(searches.at(-1)?.get('sort')).toBe('name')
+		})
+
+		it('should drop the ban sort and its direction button with "Padrão"', async () => {
+			recordRequests(three)
+			renderWithClient(<BanlistPage format='tcg' onChangeFormat={vi.fn()} />)
+			await screen.findByText('A Forbidden')
+			await chooseOption(user, 'Ordenar por', 'Banimento')
+
+			await chooseOption(user, 'Ordenar por', 'Padrão')
+
+			expect(shownNames()).toEqual(['A Forbidden', 'B Limited', 'C Semi'])
+			expect(
+				screen.queryByRole('button', { name: /Inverter a ordem/ }),
+			).toBeNull()
 		})
 
 		it('should combine the status filter with the ban sort', async () => {
@@ -258,7 +312,7 @@ describe('BanlistPage', () => {
 			await screen.findByText('A Forbidden')
 
 			await chooseOption(user, 'Status', 'Limitada')
-			await chooseOption(user, 'Ordenar por', 'Mais restritas primeiro')
+			await chooseOption(user, 'Ordenar por', 'Banimento')
 
 			expect(shownNames()).toEqual(['B Limited', 'D Limited'])
 		})
