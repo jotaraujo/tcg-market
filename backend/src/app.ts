@@ -1,9 +1,18 @@
 import cors from 'cors'
 import express, { Request, Response } from 'express'
+import { verifyTokenWithSupabase } from './lib/supabaseAuth'
+import { createRequireAuth, type VerifyToken } from './middleware/requireAuth'
+import { meRouter } from './routes/me'
 import { proxyService } from './services/proxyService'
 
-export function createApp() {
+type AppDeps = {
+	/** Validador de token. Em produção é o do Supabase; os testes injetam um falso. */
+	verifyToken?: VerifyToken
+}
+
+export function createApp({ verifyToken = verifyTokenWithSupabase }: AppDeps = {}) {
 	const app = express()
+	const requireAuth = createRequireAuth(verifyToken)
 
 	// Middlewares
 	app.use(cors())
@@ -49,6 +58,9 @@ export function createApp() {
 			})
 		}
 	})
+
+	// Rotas autenticadas (Phase 2): a guarda vem antes de qualquer acesso ao banco.
+	app.use('/api/me', requireAuth, meRouter)
 
 	// Health Check
 	app.get('/health', (req, res) => {
