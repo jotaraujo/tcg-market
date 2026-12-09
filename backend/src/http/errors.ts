@@ -6,6 +6,8 @@ export type ErrorCode =
 	| 'RATE_LIMITED'
 	| 'PAYLOAD_TOO_LARGE'
 	| 'INVALID_JSON'
+	| 'INVALID_INPUT'
+	| 'FAVORITES_LIMIT'
 	| 'INTERNAL'
 
 /** Formato único de erro das rotas novas: { error: { code, message } }. */
