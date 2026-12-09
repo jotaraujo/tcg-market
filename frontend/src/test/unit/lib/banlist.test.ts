@@ -2,10 +2,12 @@ import {
 	BAN_FORMATS,
 	BAN_SORT_OPTIONS,
 	BAN_STATUS_LABELS,
+	BAN_STATUS_OPTIONS,
 	DEFAULT_BAN_FORMAT,
 	filterByBanStatus,
 	getBanStatus,
 	isBanSort,
+	isBanStatus,
 	parseBanFormat,
 	sortByBanStatus,
 } from '@/lib/banlist'
@@ -170,17 +172,17 @@ describe('filterByBanStatus', () => {
 })
 
 describe('BAN_SORT_OPTIONS / isBanSort', () => {
-	it('should offer both directions with readable labels', () => {
+	it('should offer both directions with short labels, most restricted first', () => {
 		expect(BAN_SORT_OPTIONS).toEqual([
 			{
-				value: 'ban-asc',
-				label: 'Banimento: semi-limitada → proibida',
-				shortLabel: 'Semi → Proibida',
+				value: 'ban-desc',
+				label: 'Mais restritas primeiro',
+				shortLabel: 'Mais restritas',
 			},
 			{
-				value: 'ban-desc',
-				label: 'Banimento: proibida → semi-limitada',
-				shortLabel: 'Proibida → Semi',
+				value: 'ban-asc',
+				label: 'Menos restritas primeiro',
+				shortLabel: 'Menos restritas',
 			},
 		])
 	})
@@ -191,5 +193,24 @@ describe('BAN_SORT_OPTIONS / isBanSort', () => {
 		expect(isBanSort('name')).toBe(false)
 		expect(isBanSort('')).toBe(false)
 		expect(isBanSort(undefined)).toBe(false)
+	})
+})
+
+describe('BAN_STATUS_OPTIONS / isBanStatus', () => {
+	it('should list the three statuses from the most to the least restrictive', () => {
+		expect(BAN_STATUS_OPTIONS).toEqual([
+			{ value: 'Forbidden', label: 'Proibida' },
+			{ value: 'Limited', label: 'Limitada' },
+			{ value: 'Semi-Limited', label: 'Semi-limitada' },
+		])
+	})
+
+	it('should recognise only the three statuses the API sends', () => {
+		expect(isBanStatus('Forbidden')).toBe(true)
+		expect(isBanStatus('Limited')).toBe(true)
+		expect(isBanStatus('Semi-Limited')).toBe(true)
+		expect(isBanStatus('')).toBe(false)
+		expect(isBanStatus('Proibida')).toBe(false)
+		expect(isBanStatus(undefined)).toBe(false)
 	})
 })

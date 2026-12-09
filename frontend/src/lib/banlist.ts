@@ -48,14 +48,14 @@ export const BAN_SORT_OPTIONS: {
 	shortLabel: string
 }[] = [
 	{
-		value: 'ban-asc',
-		label: 'Banimento: semi-limitada → proibida',
-		shortLabel: 'Semi → Proibida',
+		value: 'ban-desc',
+		label: 'Mais restritas primeiro',
+		shortLabel: 'Mais restritas',
 	},
 	{
-		value: 'ban-desc',
-		label: 'Banimento: proibida → semi-limitada',
-		shortLabel: 'Proibida → Semi',
+		value: 'ban-asc',
+		label: 'Menos restritas primeiro',
+		shortLabel: 'Menos restritas',
 	},
 ]
 
@@ -91,3 +91,13 @@ export const sortByBanStatus = <T extends Pick<Card, 'banlist_info'>>(
 		return (rankA - rankB) * direction
 	})
 }
+
+// Da mais para a menos restrita, como o filtro de status as lista.
+export const BAN_STATUS_OPTIONS: { value: BanStatus; label: string }[] = [
+	{ value: 'Forbidden', label: BAN_STATUS_LABELS.Forbidden },
+	{ value: 'Limited', label: BAN_STATUS_LABELS.Limited },
+	{ value: 'Semi-Limited', label: BAN_STATUS_LABELS['Semi-Limited'] },
+]
+
+export const isBanStatus = (value: unknown): value is BanStatus =>
+	BAN_STATUS_OPTIONS.some((option) => option.value === value)
