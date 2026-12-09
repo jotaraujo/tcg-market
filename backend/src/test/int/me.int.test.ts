@@ -97,6 +97,16 @@ describe('GET /api/me', () => {
 		expect(await prisma.profile.count()).toBe(0)
 	})
 
+	it('falha no banco → 500 genérico, sem vazar a causa', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		vi.spyOn(prisma.favoriteCard, 'count').mockRejectedValueOnce(new Error('conexão com o banco caiu'))
+
+		const res = await getMe()
+
+		expect(res.status).toBe(500)
+		expect(res.body).toEqual({ error: { code: 'INTERNAL', message: 'Erro interno.' } })
+	})
+
 	it('503 quando o Auth está fora do ar (não vira 401)', async () => {
 		vi.spyOn(console, 'error').mockImplementation(() => {})
 		const down = createApp({

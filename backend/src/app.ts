@@ -1,5 +1,9 @@
 import cors from 'cors'
 import express, { Request, Response } from 'express'
+import { rateLimit } from 'express-rate-limit'
+import helmet from 'helmet'
+import { type AppConfig, loadConfig } from './config/env'
+import { errorHandler, sendError } from './http/errors'
 import { verifyTokenWithSupabase } from './lib/supabaseAuth'
 import { createRequireAuth, type VerifyToken } from './middleware/requireAuth'
 import { meRouter } from './routes/me'
@@ -8,15 +12,44 @@ import { proxyService } from './services/proxyService'
 type AppDeps = {
 	/** Validador de token. Em produção é o do Supabase; os testes injetam um falso. */
 	verifyToken?: VerifyToken
+	/** Sobrescreve partes da config lida do ambiente (os testes usam limites baixos). */
+	config?: Partial<AppConfig>
 }
 
-export function createApp({ verifyToken = verifyTokenWithSupabase }: AppDeps = {}) {
+const WRITE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+
+export function createApp({ verifyToken = verifyTokenWithSupabase, config: overrides }: AppDeps = {}) {
+	const config = { ...loadConfig(), ...overrides }
 	const app = express()
 	const requireAuth = createRequireAuth(verifyToken)
 
+	if (config.trustProxyHops !== undefined) app.set('trust proxy', config.trustProxyHops)
+
+	const limiterBase = {
+		windowMs: config.rateLimitWindowMs,
+		standardHeaders: 'draft-7' as const,
+		legacyHeaders: false,
+		handler: (_req: Request, res: Response) =>
+			sendError(res, 429, 'RATE_LIMITED', 'Muitas requisições. Tente novamente em instantes.'),
+	}
+
 	// Middlewares
-	app.use(cors())
-	app.use(express.json())
+	app.use(helmet())
+	// Allowlist: origem fora da lista não recebe os cabeçalhos CORS e o browser bloqueia.
+	app.use(cors({ origin: config.corsOrigins }))
+	app.use(express.json({ limit: '10kb' }))
+
+	// Dois limitadores independentes: um geral e outro, mais baixo, só para escrita.
+	// Ficam antes das rotas: contam mesmo requisições que depois dariam 401/404.
+	app.use('/api', rateLimit({ ...limiterBase, limit: config.rateLimitMax }))
+	app.use(
+		'/api',
+		rateLimit({
+			...limiterBase,
+			limit: config.rateLimitWriteMax,
+			skip: (req) => !WRITE_METHODS.has(req.method),
+		}),
+	)
 
 	/**
 	 * Rota Principal: Detalhes da Carta
@@ -66,6 +99,9 @@ export function createApp({ verifyToken = verifyTokenWithSupabase }: AppDeps = {
 	app.get('/health', (req, res) => {
 		res.status(200).json({ status: 'UP' })
 	})
+
+	// Sempre por último: captura o que as rotas passarem com next(error).
+	app.use(errorHandler)
 
 	return app
 }
