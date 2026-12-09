@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import FavoriteButton from '@/components/favorites/FavoriteButton'
 import { useCards } from '@/hooks/useCards'
 import { useExchange } from '@/hooks/useExchange'
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver'
@@ -102,7 +103,9 @@ const CardGrid = ({ filters }: CardGridProps) => {
 		>
 			<ul className={`${GRID_CLASSES} mt-2`}>
 				{cards.map((card, index) => (
-					<li key={card.id}>
+					// `relative`: o coração é irmão do link (botão dentro de <a> é inválido e o
+					// clique navegaria) e fica por cima da arte, no canto.
+					<li key={card.id} className='relative'>
 						<Link
 							to='/card/$id'
 							params={{ id: String(card.id) }}
@@ -117,6 +120,11 @@ const CardGrid = ({ filters }: CardGridProps) => {
 								priority={index < PRIORITY_COUNT}
 							/>
 						</Link>
+						<FavoriteButton
+							cardId={String(card.id)}
+							cardName={card.name}
+							className='absolute right-sm top-sm'
+						/>
 					</li>
 				))}
 				{/* Próxima página: skeleton no lugar do spinner, o layout já é conhecido */}

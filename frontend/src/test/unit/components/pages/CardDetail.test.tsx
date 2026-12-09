@@ -8,6 +8,10 @@ import { makeTcgResponse } from '@/test/mocks/fixtures/tcg'
 import { chooseOption, renderWithClient } from '@/test/utils'
 import type { UnifiedCardResponse } from '@/types/proxy'
 
+// O coração tem testes próprios (FavoriteButton e CardGridFavorites) e precisa do roteador
+// de verdade; aqui o roteador é um mock, então o botão sai de cena.
+vi.mock('@/components/favorites/FavoriteButton', () => ({ default: () => null }))
+
 // O hook é o seam de dados: aqui ele devolve estados prontos (carregando, erro,
 // dados). O câmbio (useExchange) continua real, respondido pelo MSW global.
 vi.mock('@/hooks/useTCGData', () => ({ useTCGData: vi.fn() }))

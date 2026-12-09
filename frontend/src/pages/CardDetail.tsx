@@ -1,9 +1,10 @@
 // src/pages/CardDetail.tsx
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import { ArrowLeft, ChevronDown } from 'lucide-react'
+import CardDetailSkeleton from '@/components/cards/CardDetailSkeleton'
 import { PriceHistorySection } from '@/components/chart/PriceHistorySection'
 import { PriceVariationBadge } from '@/components/chart/PriceVariationBadge'
-import CardDetailSkeleton from '@/components/cards/CardDetailSkeleton'
+import FavoriteButton from '@/components/favorites/FavoriteButton'
 import ErrorState from '@/components/ui/ErrorState'
 import {
 	Select,
@@ -125,9 +126,16 @@ const CardDetail = () => {
 								))}
 							</ul>
 						)}
-						<h1 className='font-display text-2xl font-semibold text-balance text-ink wrap-anywhere'>
-							{metadata.name}
-						</h1>
+						<div className='flex items-start justify-between gap-md'>
+							<h1 className='font-display text-2xl font-semibold text-balance text-ink wrap-anywhere'>
+								{metadata.name}
+							</h1>
+							<FavoriteButton
+								cardId={id}
+								cardName={metadata.name}
+								className='shrink-0'
+							/>
+						</div>
 					</header>
 
 					{stats.length > 0 && (

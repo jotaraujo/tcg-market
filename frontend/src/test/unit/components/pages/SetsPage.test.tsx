@@ -8,6 +8,10 @@ import { SETS_URL, setsFixture } from '@/test/mocks/fixtures/sets'
 import { server } from '@/test/mocks/server'
 import { chooseOption, renderWithClient } from '@/test/utils'
 
+// O coração tem testes próprios (FavoriteButton e CardGridFavorites) e precisa do roteador
+// de verdade; aqui o roteador é um mock, então o botão sai de cena.
+vi.mock('@/components/favorites/FavoriteButton', () => ({ default: () => null }))
+
 // O jsdom não tem IntersectionObserver e a paginação não é o foco aqui.
 vi.mock('@/hooks/useIntersectionObserver', () => ({
 	useIntersectionObserver: vi.fn(() => vi.fn()),

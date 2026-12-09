@@ -10,6 +10,10 @@ import { server } from '@/test/mocks/server'
 import { renderWithClient } from '@/test/utils'
 import type { CardFilters } from '@/types/filters'
 
+// O coração tem testes próprios (FavoriteButton e CardGridFavorites) e precisa do roteador
+// de verdade; aqui o roteador é um mock, então o botão sai de cena.
+vi.mock('@/components/favorites/FavoriteButton', () => ({ default: () => null }))
+
 // 1. Mocks de Hooks
 // useCards continua mockado: aqui o foco é o CardGrid reagindo ao câmbio.
 // O useExchange NÃO é mockado: roda de verdade e o fetch cai no MSW.
