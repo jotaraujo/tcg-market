@@ -1,6 +1,11 @@
 import type { CardRace, CardType } from '@/types/card'
 import { CARD_RACES } from '@/types/card'
-import type { SelectableFilters, SortField, SortOrder } from '@/types/filters'
+import type {
+	CardFilters,
+	SelectableFilters,
+	SortField,
+	SortOrder,
+} from '@/types/filters'
 import { RACE_OPTIONS } from '@/types/filters'
 import { DEFAULT_SORT_ORDER } from './sortOrder'
 
@@ -55,6 +60,37 @@ export const setFilter = (
 	}
 
 	return next
+}
+
+// Ordenar por ATK, DEF ou nível só faz sentido para quem tem o campo: Spells e Traps não
+// têm nenhum deles, e Link Monsters não têm DEF nem nível. A API aceita comparações
+// (`atk=gte0`) e deixa de fora quem não tem o campo, então a lista nem chega com essas
+// cartas misturadas (em ordem crescente elas abririam a lista inteira).
+// O nome não está aqui de propósito: toda carta tem nome, então não há o que cortar.
+const STAT_SORT_FLOOR: Partial<
+	Record<SortField, { key: 'atk' | 'def' | 'level'; value: string }>
+> = {
+	atk: { key: 'atk', value: 'gte0' },
+	def: { key: 'def', value: 'gte0' },
+	level: { key: 'level', value: 'gte1' },
+}
+
+// Alarga o tipo (CardRace) para poder perguntar por qualquer raça, não só as de monstro.
+const MONSTER_RACES: readonly CardRace[] = CARD_RACES.monster
+
+// Devolve o parâmetro extra da consulta, ou `undefined` quando não deve restringir.
+export const statSortFloor = (
+	filters: Pick<CardFilters, 'sort' | 'type' | 'race' | 'level'>,
+) => {
+	const { sort, type, race, level } = filters
+	if (!sort) return undefined
+	// Já pediu só Spell/Trap (pelo tipo ou por uma raça que só existe nelas): restringir
+	// zeraria a lista, e ordenar essas cartas por um campo que não têm não muda nada.
+	if (isSpellOrTrap(type)) return undefined
+	if (race && !MONSTER_RACES.includes(race)) return undefined
+	// O nível exato escolhido já exclui quem não tem nível; não o sobrescrevemos.
+	if (sort === 'level' && level !== undefined) return undefined
+	return STAT_SORT_FLOOR[sort]
 }
 
 // Inverte (ou define) a direção da ordenação atual. Sem campo escolhido não há o que inverter.

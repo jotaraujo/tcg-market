@@ -5,6 +5,7 @@ import {
 	raceOptionsFor,
 	setFilter,
 	setSortOrder,
+	statSortFloor,
 } from '@/lib/filterRules'
 
 describe('setFilter', () => {
@@ -210,5 +211,60 @@ describe('clearFilters', () => {
 
 	it('should return an empty object when there is no sort order', () => {
 		expect(clearFilters({ attribute: 'WATER' })).toEqual({})
+	})
+})
+
+describe('statSortFloor', () => {
+	// Ordenar por ATK/DEF/Nível não faz sentido para quem não tem o campo: a API
+	// aceita comparações (gte) e deixa de fora as cartas sem ele.
+	it.each([
+		['atk', { key: 'atk', value: 'gte0' }],
+		['def', { key: 'def', value: 'gte0' }],
+		['level', { key: 'level', value: 'gte1' }],
+	] as const)('should leave out cards without %s when sorting by it', (sort, expected) => {
+		expect(statSortFloor({ sort })).toEqual(expected)
+	})
+
+	it('should not restrict anything when sorting by name', () => {
+		expect(statSortFloor({ sort: 'name' })).toBeUndefined()
+	})
+
+	it('should not restrict anything without a sort', () => {
+		expect(statSortFloor({})).toBeUndefined()
+		expect(statSortFloor({ type: 'Effect Monster' })).toBeUndefined()
+	})
+
+	it.each([
+		'Spell Card',
+		'Trap Card',
+	] as const)('should not restrict when the type is already %s (it would empty the list)', (type) => {
+		expect(statSortFloor({ sort: 'atk', type })).toBeUndefined()
+		expect(statSortFloor({ sort: 'level', type })).toBeUndefined()
+	})
+
+	it.each([
+		'Quick-Play',
+		'Field',
+		'Counter',
+	] as const)('should not restrict when the race "%s" only exists in Spell and Trap', (race) => {
+		expect(statSortFloor({ sort: 'def', race })).toBeUndefined()
+	})
+
+	it('should still restrict when the race is a monster race', () => {
+		expect(statSortFloor({ sort: 'atk', race: 'Dragon' })).toEqual({
+			key: 'atk',
+			value: 'gte0',
+		})
+	})
+
+	it('should not override an exact level that was already chosen', () => {
+		expect(statSortFloor({ sort: 'level', level: 4 })).toBeUndefined()
+	})
+
+	it('should keep restricting ATK and DEF when an exact level is chosen', () => {
+		expect(statSortFloor({ sort: 'atk', level: 4 })).toEqual({
+			key: 'atk',
+			value: 'gte0',
+		})
 	})
 })

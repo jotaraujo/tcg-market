@@ -100,6 +100,39 @@ describe('MarketplacePage', () => {
 		expect(lastSearch(searches)?.get('offset')).toBe('0')
 	})
 
+	it('should leave out Spells, Traps and cards without the field when sorting by stats', async () => {
+		const searches = recordRequests()
+		renderWithClient(<MarketplacePage />)
+		await waitFor(() => expect(searches.length).toBeGreaterThan(0))
+
+		await chooseOption(user, 'Ordenar por', 'ATK')
+		await waitFor(() => expect(lastSearch(searches)?.get('atk')).toBe('gte0'))
+
+		await chooseOption(user, 'Ordenar por', 'DEF')
+		await waitFor(() => expect(lastSearch(searches)?.get('def')).toBe('gte0'))
+		expect(lastSearch(searches)?.has('atk')).toBe(false)
+
+		await chooseOption(user, 'Ordenar por', 'Nível')
+		await waitFor(() => expect(lastSearch(searches)?.get('level')).toBe('gte1'))
+
+		await chooseOption(user, 'Ordenar por', 'Nome')
+		await waitFor(() => expect(lastSearch(searches)?.get('sort')).toBe('name'))
+		expect(lastSearch(searches)?.has('level')).toBe(false)
+	})
+
+	it('should not restrict a Spell Card list sorted by ATK (it would come back empty)', async () => {
+		const searches = recordRequests()
+		renderWithClient(<MarketplacePage />)
+		await waitFor(() => expect(searches.length).toBeGreaterThan(0))
+		await chooseOption(user, 'Tipo', 'Spell Card')
+
+		await chooseOption(user, 'Ordenar por', 'ATK')
+
+		await waitFor(() => expect(lastSearch(searches)?.get('sort')).toBe('atk'))
+		expect(lastSearch(searches)?.get('type')).toBe('Spell Card')
+		expect(lastSearch(searches)?.has('atk')).toBe(false)
+	})
+
 	it('should keep the sort and its direction when the filters are cleared', async () => {
 		recordRequests()
 		renderWithClient(<MarketplacePage />)

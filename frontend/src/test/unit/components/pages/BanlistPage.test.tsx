@@ -292,6 +292,26 @@ describe('BanlistPage', () => {
 			expect(searches.at(-1)?.get('sort')).toBe('name')
 		})
 
+		it('should leave out cards without ATK in the banlist when sorting by ATK, but not for the ban sort', async () => {
+			const searches = recordRequests(three)
+			renderWithClient(<BanlistPage format='tcg' onChangeFormat={vi.fn()} />)
+			await screen.findByText('A Forbidden')
+			expect(searches[0].has('atk')).toBe(false)
+
+			await chooseOption(user, 'Ordenar por', 'ATK')
+			await waitFor(() => expect(searches.at(-1)?.get('atk')).toBe('gte0'))
+			expect(searches.at(-1)?.get('banlist')).toBe('tcg')
+
+			// Banimento volta à lista por nome, já em cache e sem o corte de ATK:
+			// nenhuma chamada nova, e as três cartas (inclusive sem ATK) reaparecem.
+			await chooseOption(user, 'Ordenar por', 'Banimento')
+			expect(searches).toHaveLength(2)
+			expect(
+				searches.every((search, i) => search.has('atk') === (i === 1)),
+			).toBe(true)
+			expect(shownNames()).toEqual(['A Forbidden', 'B Limited', 'C Semi'])
+		})
+
 		it('should drop the ban sort and its direction button with "Padrão"', async () => {
 			recordRequests(three)
 			renderWithClient(<BanlistPage format='tcg' onChangeFormat={vi.fn()} />)

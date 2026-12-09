@@ -86,6 +86,20 @@ describe('fetchCards', () => {
 		expect(params.get('sortorder')).toBe('desc')
 	})
 
+	it('should leave out the cards without ATK when sorting by ATK', async () => {
+		let params = new URLSearchParams()
+		server.use(
+			http.get(CARDINFO_URL, ({ request }) => {
+				params = new URL(request.url).searchParams
+				return HttpResponse.json({ data: [] })
+			}),
+		)
+
+		await fetchCards({ sort: 'atk', sortorder: 'asc' })
+
+		expect(params.get('atk')).toBe('gte0')
+	})
+
 	it('should not send sortorder when no direction was chosen', async () => {
 		let params = new URLSearchParams()
 		server.use(
