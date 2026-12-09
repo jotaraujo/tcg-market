@@ -36,17 +36,114 @@ describe('ProfilePage', () => {
 	it('should show the name, the email, the favorites count and the sign out button', async () => {
 		renderApp('/profile')
 
+		// O nome do perfil é o título da página.
 		expect(
-			await screen.findByRole('heading', { name: /perfil/i }),
-		).toBeInTheDocument()
-		expect(
-			await screen.findByText(meFixture.name as string),
+			await screen.findByRole('heading', {
+				level: 1,
+				name: meFixture.name as string,
+			}),
 		).toBeInTheDocument()
 		expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
 		expect(
 			screen.getByText(String(meFixture.favoritesCount)),
 		).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: /^sair$/i })).toBeInTheDocument()
+	})
+
+	it('should show the account details that come from the session', async () => {
+		const session = sessionOf('u1', 'ana@exemplo.com')
+		session.user.app_metadata = { provider: 'google' }
+		session.user.email_confirmed_at = '2026-03-15T12:00:00Z'
+		session.user.created_at = '2026-03-15T12:00:00Z'
+		supabaseMock.auth.getSession.mockResolvedValue({
+			data: { session },
+			error: null,
+		})
+		renderApp('/profile')
+
+		expect(await screen.findByText(/e-mail verificado/i)).toBeInTheDocument()
+		expect(screen.getByText('Google')).toBeInTheDocument()
+		expect(screen.getByText(/membro desde mar\.? de 2026/i)).toBeInTheDocument()
+	})
+
+	it('should show the name from the session without waiting for the profile', async () => {
+		const session = sessionOf('u1', 'ana@exemplo.com')
+		session.user.user_metadata = { full_name: 'Ana da Sessão' }
+		supabaseMock.auth.getSession.mockResolvedValue({
+			data: { session },
+			error: null,
+		})
+		server.use(http.get('*/api/me', () => delay('infinite')))
+		renderApp('/profile')
+
+		expect(
+			await screen.findByRole('heading', { level: 1, name: 'Ana da Sessão' }),
+		).toBeInTheDocument()
+		expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument()
+	})
+
+	it('should prefer the profile name over the session name once it arrives', async () => {
+		const session = sessionOf('u1', 'ana@exemplo.com')
+		session.user.user_metadata = { full_name: 'Nome da Sessão' }
+		supabaseMock.auth.getSession.mockResolvedValue({
+			data: { session },
+			error: null,
+		})
+		renderApp('/profile')
+
+		expect(
+			await screen.findByRole('heading', {
+				level: 1,
+				name: meFixture.name as string,
+			}),
+		).toBeInTheDocument()
+		expect(screen.queryByText('Nome da Sessão')).not.toBeInTheDocument()
+	})
+
+	it('should not wait forever for a name when the profile fails and the session has none', async () => {
+		server.use(
+			http.get('*/api/me', () =>
+				HttpResponse.json(
+					{ error: { code: 'FORBIDDEN', message: 'x' } },
+					{ status: 403 },
+				),
+			),
+		)
+		renderApp('/profile')
+
+		expect(
+			await screen.findByRole('heading', {
+				level: 1,
+				name: /nome não informado/i,
+			}),
+		).toBeInTheDocument()
+		expect(screen.queryByTestId('skeleton')).not.toBeInTheDocument()
+	})
+
+	it('should keep the identity on screen when the profile fails to load', async () => {
+		const session = sessionOf('u1', 'ana@exemplo.com')
+		session.user.user_metadata = { full_name: 'Ana da Sessão' }
+		supabaseMock.auth.getSession.mockResolvedValue({
+			data: { session },
+			error: null,
+		})
+		server.use(
+			http.get('*/api/me', () =>
+				HttpResponse.json(
+					{ error: { code: 'FORBIDDEN', message: 'x' } },
+					{ status: 403 },
+				),
+			),
+		)
+		renderApp('/profile')
+
+		expect(
+			await screen.findByText(/não foi possível carregar seu perfil/i),
+		).toBeInTheDocument()
+		expect(
+			screen.getByRole('heading', { level: 1, name: 'Ana da Sessão' }),
+		).toBeInTheDocument()
+		expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
 	})
 
 	it('should show placeholders while the profile loads', async () => {
