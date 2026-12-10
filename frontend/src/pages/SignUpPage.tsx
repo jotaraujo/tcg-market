@@ -5,7 +5,7 @@ import SignUpForm from '@/components/auth/SignUpForm'
 
 const SignUpPage = () => {
 	return (
-		<AuthPage>
+		<AuthPage width='medium'>
 			<header className='flex flex-col gap-xs'>
 				<h1 className='text-2xl font-semibold text-ink'>Criar conta</h1>
 				<p className='text-prose text-ink-2'>

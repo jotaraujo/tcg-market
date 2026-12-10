@@ -63,38 +63,41 @@ const SignUpForm = () => {
 
 	return (
 		<form onSubmit={onSubmit} noValidate className='flex flex-col gap-md'>
-			<Field
-				id='nickname'
-				label='Nickname'
-				type='text'
-				autoComplete='nickname'
-				error={errors.nickname?.message}
-				{...register('nickname')}
-			/>
-			<Field
-				id='email'
-				label='E-mail'
-				type='email'
-				autoComplete='email'
-				error={errors.email?.message}
-				{...register('email')}
-			/>
-			<Field
-				id='password'
-				label='Senha'
-				type='password'
-				autoComplete='new-password'
-				error={errors.password?.message}
-				{...register('password')}
-			/>
-			<Field
-				id='confirmPassword'
-				label='Confirmar senha'
-				type='password'
-				autoComplete='new-password'
-				error={errors.confirmPassword?.message}
-				{...register('confirmPassword')}
-			/>
+			{/* Dois a dois desde `sm`: a página não precisa rolar numa tela de 800px de altura. */}
+			<div className='grid gap-md sm:grid-cols-2'>
+				<Field
+					id='nickname'
+					label='Nickname'
+					type='text'
+					autoComplete='nickname'
+					error={errors.nickname?.message}
+					{...register('nickname')}
+				/>
+				<Field
+					id='email'
+					label='E-mail'
+					type='email'
+					autoComplete='email'
+					error={errors.email?.message}
+					{...register('email')}
+				/>
+				<Field
+					id='password'
+					label='Senha'
+					type='password'
+					autoComplete='new-password'
+					error={errors.password?.message}
+					{...register('password')}
+				/>
+				<Field
+					id='confirmPassword'
+					label='Confirmar senha'
+					type='password'
+					autoComplete='new-password'
+					error={errors.confirmPassword?.message}
+					{...register('confirmPassword')}
+				/>
+			</div>
 
 			{submitError && (
 				<p role='alert' className='text-prose text-destructive'>

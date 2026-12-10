@@ -6,12 +6,12 @@
 const REPO_URL = 'https://github.com/jotaraujo/tcg-market'
 
 const Footer = () => (
-	<footer className='relative mx-auto mt-xl w-full max-w-288 px-md pb-xl sm:px-lg'>
-		<p className='font-display text-[clamp(1.75rem,5vw,3.25rem)] leading-[1.15] font-semibold text-balance text-ink'>
+	<footer className='relative mx-auto mt-lg w-full max-w-288 px-md pb-md sm:px-lg'>
+		<p className='font-display text-[clamp(1.75rem,min(5vw,5.5vh),3.25rem)] leading-[1.15] font-semibold text-balance text-ink'>
 			Seu próximo trade começa aqui.
 		</p>
 
-		<div className='mt-xl flex flex-wrap items-center justify-between gap-x-lg gap-y-xs border-t border-rule pt-md text-sm text-ink-2'>
+		<div className='mt-lg flex flex-wrap items-center justify-between gap-x-lg gap-y-xs border-t border-rule pt-md text-sm text-ink-2'>
 			<p>
 				<span className='font-display font-semibold text-ink'>TCG Market</span>{' '}
 				· {new Date().getFullYear()}

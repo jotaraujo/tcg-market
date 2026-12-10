@@ -19,7 +19,7 @@ const fillSignUp = async (values: {
 	renderApp('/signup')
 
 	const nickname = values.nickname ?? 'Ana Duelista'
-	const nicknameField = await screen.findByLabelText('Apelido')
+	const nicknameField = await screen.findByLabelText('Nickname')
 	// user.type não aceita texto vazio: campo em branco é simplesmente não digitar.
 	if (nickname) await user.type(nicknameField, nickname)
 	await user.type(screen.getByLabelText('E-mail'), values.email)
@@ -79,10 +79,20 @@ describe('SignUpForm', () => {
 		await user.click(submitButton())
 
 		const error = await screen.findByText(message)
-		expect(screen.getByLabelText('Apelido')).toHaveAccessibleDescription(
+		expect(screen.getByLabelText('Nickname')).toHaveAccessibleDescription(
 			error.textContent ?? '',
 		)
 		expect(supabaseMock.auth.signUp).not.toHaveBeenCalled()
+	})
+
+	// Dois a dois desde `sm` (nickname + e-mail, senha + confirmação): é o que faz o cadastro caber
+	// numa tela de 800px sem rolar a página.
+	it('should lay the four fields out two by two from sm up', async () => {
+		renderApp('/signup')
+
+		const grid = (await screen.findByLabelText('Nickname')).closest('.grid')
+		expect(grid).toHaveClass('sm:grid-cols-2')
+		expect(grid?.querySelectorAll('input')).toHaveLength(4)
 	})
 
 	it('should ask for the nickname first, before the e-mail', async () => {

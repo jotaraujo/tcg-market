@@ -13,6 +13,16 @@ describe('PageContainer', () => {
 		)
 	})
 
+	it('should have a medium variant, wider than the narrow one, for the sign-up form', () => {
+		render(
+			<PageContainer width='medium' aria-label='Cadastro'>
+				x
+			</PageContainer>,
+		)
+
+		expect(screen.getByLabelText('Cadastro')).toHaveClass('max-w-144')
+	})
+
 	it('should have a narrow variant for form pages', () => {
 		render(
 			<PageContainer width='narrow' aria-label='Form'>
