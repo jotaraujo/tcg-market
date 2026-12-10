@@ -20,3 +20,26 @@ export const nicknameSchema = z
 	.min(NICKNAME_MIN)
 	.max(NICKNAME_MAX)
 	.regex(NO_CONTROL_OR_FORMAT)
+
+const CONTROL = /\p{Cc}/gu
+const FORMAT = /\p{Cf}/gu
+
+/**
+ * Nome que vem do TOKEN (`user_metadata.full_name`/`name`), usado só para criar o Profile no
+ * primeiro acesso. Ao contrário do `PATCH`, aqui NÃO se recusa: `user_metadata` é editável pelo
+ * próprio usuário (e o Google manda o nome que quiser), então o valor é limpo para obedecer às
+ * mesmas regras do `nicknameSchema` (sem controle/formatação, espaços colapsados, no máximo
+ * 30 caracteres) e, se sobrar menos de 2, vira `null` (o app mostra o e-mail no lugar).
+ * Qualquer coisa que não seja string também vira `null`.
+ */
+export function sanitizeIdentityName(value: unknown): string | null {
+	if (typeof value !== 'string') return null
+
+	// Controle (quebra de linha, tab) separa palavras: vira espaço. Formatação (zero-width, direção do
+	// texto) é invisível no meio da palavra: some, sem deixar espaço.
+	const cleaned = value.replace(CONTROL, ' ').replace(FORMAT, '').replace(/\s+/g, ' ').trim()
+	// Array.from conta caracteres de verdade; slice cortaria um emoji ao meio.
+	const name = Array.from(cleaned).slice(0, NICKNAME_MAX).join('').trim()
+
+	return Array.from(name).length >= NICKNAME_MIN ? name : null
+}

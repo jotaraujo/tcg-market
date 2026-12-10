@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { createClient, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js'
 import type { VerifyToken } from '../middleware/requireAuth'
+import { sanitizeIdentityName } from '../schemas/nickname'
 
 // Só a publishable key: este cliente apenas pergunta ao Auth "quem é o dono deste token".
 // A secret key (service_role) NUNCA entra no Express (ver CLAUDE.md, Restrições).
@@ -23,8 +24,13 @@ function getClient(): SupabaseClient {
 	return client
 }
 
-const text = (value: unknown): string | null =>
-	typeof value === 'string' && value.trim() !== '' ? value : null
+/**
+ * Nome de exibição do token: `full_name` (Google) e, se ele não servir, `name` (cadastro com
+ * apelido). Cada candidato é limpo por `sanitizeIdentityName`; o primeiro que sobrar vale.
+ */
+export function nameFromMetadata(meta: Record<string, unknown> | undefined): string | null {
+	return sanitizeIdentityName(meta?.full_name) ?? sanitizeIdentityName(meta?.name)
+}
 
 /**
  * RD-009: validação remota (`getUser`): cada chamada pergunta ao Auth, então logout
@@ -46,6 +52,7 @@ export const verifyTokenWithSupabase: VerifyToken = async (jwt) => {
 		userId: id,
 		email: email ?? '',
 		// Só para exibição: vem do provedor (Google) ou do cadastro e não é fonte de verdade.
-		name: text(meta?.full_name) ?? text(meta?.name),
+		// Editável pelo próprio usuário, por isso é limpo (ver `sanitizeIdentityName`).
+		name: nameFromMetadata(meta),
 	}
 }
