@@ -165,6 +165,36 @@
 .menu-pop[data-state="open"] {
 	animation: menu-pop-in var(--dur-micro) var(--ease-out);
 }
+/* Dropdown (conta e menu mobile): entra e SAI com animação. Para a saída funcionar, o Radix só
+   desmonta o menu quando esta animação termina (ele lê o `animation-name` do estado "closed").
+   `scale` e `translate` (propriedades próprias, não `transform`) não brigam com o
+   posicionamento do Radix. O deslocamento acompanha o lado em que o menu abre. */
+.dropdown-pop {
+	--pop-shift: -4px;
+}
+.dropdown-pop[data-side="top"] {
+	--pop-shift: 4px;
+}
+@keyframes dropdown-pop-in {
+	from {
+		opacity: 0;
+		scale: 0.96;
+		translate: 0 var(--pop-shift);
+	}
+}
+@keyframes dropdown-pop-out {
+	to {
+		opacity: 0;
+		scale: 0.96;
+		translate: 0 var(--pop-shift);
+	}
+}
+.dropdown-pop[data-state="open"] {
+	animation: dropdown-pop-in var(--dur-short) var(--ease-out);
+}
+.dropdown-pop[data-state="closed"] {
+	animation: dropdown-pop-out var(--dur-micro) var(--ease-in) forwards;
+}
 /* Diálogo: entra com fade e um leve zoom. Usa a propriedade `scale` (não `transform`) para
    não brigar com o translate que centraliza o conteúdo. Fecha na hora, como o menu. */
 @keyframes dialog-pop-in {

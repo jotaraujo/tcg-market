@@ -59,6 +59,24 @@ describe('UserMenu', () => {
 			).toHaveAttribute('href', '/signup')
 		})
 
+		it('should keep the welcome label and show no account links', async () => {
+			await openMenu()
+
+			expect(screen.getByText('Conta de Duelista')).toBeInTheDocument()
+			expect(
+				screen.queryByRole('menuitem', { name: /meu perfil/i }),
+			).not.toBeInTheDocument()
+			expect(
+				screen.queryByRole('menuitem', { name: /meus favoritos/i }),
+			).not.toBeInTheDocument()
+		})
+
+		it('should open with the dropdown animation class (enter and exit)', async () => {
+			await openMenu()
+
+			expect(screen.getByRole('menu')).toHaveClass('dropdown-pop')
+		})
+
 		it('should not show the sign out option', async () => {
 			await openMenu()
 
@@ -92,6 +110,42 @@ describe('UserMenu', () => {
 			const { trigger } = await openMenu()
 
 			expect(trigger).toHaveTextContent('JA')
+		})
+
+		it('should show the name with the email below it, next to the avatar', async () => {
+			useAuthStore.getState().setAuthenticated({
+				id: 'u1',
+				email: 'duelista@example.com',
+				name: 'Duelista',
+			})
+
+			const { trigger } = await openMenu()
+
+			expect(screen.getByText('Duelista')).toBeInTheDocument()
+			expect(screen.getByText('duelista@example.com')).toBeInTheDocument()
+			// iniciais no botão do header E no cabeçalho do menu
+			expect(trigger).toHaveTextContent('DU')
+			expect(screen.getAllByText('DU')).toHaveLength(2)
+		})
+
+		it('should link to the profile and the favorites, with Sair last', async () => {
+			useAuthStore.getState().setAuthenticated({
+				id: 'u1',
+				email: 'duelista@example.com',
+				name: 'Duelista',
+			})
+
+			await openMenu()
+
+			expect(
+				screen.getByRole('menuitem', { name: /meu perfil/i }),
+			).toHaveAttribute('href', '/profile')
+			expect(
+				screen.getByRole('menuitem', { name: /meus favoritos/i }),
+			).toHaveAttribute('href', '/favorites')
+			expect(
+				screen.getAllByRole('menuitem').map((item) => item.textContent),
+			).toEqual(['Meu perfil', 'Meus favoritos', 'Sair'])
 		})
 
 		it('should fall back to the email when the user has no name', async () => {
@@ -173,6 +227,12 @@ describe('UserMenu', () => {
 
 			await waitFor(() => expect(photo()).toHaveAttribute('src', UPLOADED))
 			expect(photo()).toHaveAttribute('referrerpolicy', 'no-referrer')
+			// a mesma foto no botão do header e ao lado do nome, dentro do menu
+			await waitFor(() =>
+				expect(
+					[...document.querySelectorAll('img')].map((img) => img.src),
+				).toEqual([UPLOADED, UPLOADED]),
+			)
 		})
 
 		it('should show the Google photo when nothing was uploaded', async () => {
