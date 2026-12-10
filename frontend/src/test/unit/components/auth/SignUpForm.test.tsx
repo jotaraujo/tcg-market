@@ -66,7 +66,7 @@ describe('SignUpForm', () => {
 	})
 
 	it.each([
-		['empty', '', 'Informe um apelido.'],
+		['empty', '', 'Informe um nickname.'],
 		['one letter', 'a', /pelo menos 2/],
 		['too long', 'a'.repeat(31), /no máximo 30/],
 	])('should refuse a %s nickname, say why and not call signUp', async (_name, nickname, message) => {

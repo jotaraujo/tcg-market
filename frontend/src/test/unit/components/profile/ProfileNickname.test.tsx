@@ -136,8 +136,8 @@ describe('ProfileNickname', () => {
 	})
 
 	it.each([
-		['empty', '', 'Informe um apelido.'],
-		['only spaces', '   ', 'Informe um apelido.'],
+		['empty', '', 'Informe um nickname.'],
+		['only spaces', '   ', 'Informe um nickname.'],
 		['one letter', 'a', /pelo menos 2/],
 		['too long', 'a'.repeat(31), /no máximo 30/],
 		['a line break', 'a​b', /invisíveis/],

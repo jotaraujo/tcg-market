@@ -15,15 +15,15 @@ const NO_CONTROL_OR_FORMAT = /^[^\p{Cc}\p{Cf}]+$/u
 export const nicknameSchema = z
 	.string()
 	.trim()
-	.min(1, { error: 'Informe um apelido.' })
+	.min(1, { error: 'Informe um nickname.' })
 	.min(NICKNAME_MIN, {
-		error: `O apelido deve ter pelo menos ${NICKNAME_MIN} caracteres.`,
+		error: `O nickname deve ter pelo menos ${NICKNAME_MIN} caracteres.`,
 	})
 	.max(NICKNAME_MAX, {
-		error: `O apelido pode ter no máximo ${NICKNAME_MAX} caracteres.`,
+		error: `O nickname pode ter no máximo ${NICKNAME_MAX} caracteres.`,
 	})
 	.regex(NO_CONTROL_OR_FORMAT, {
-		error: 'O apelido não pode ter quebras de linha nem caracteres invisíveis.',
+		error: 'O nickname não pode ter quebras de linha nem caracteres invisíveis.',
 	})
 
 export const nicknameFormSchema = z.object({ nickname: nicknameSchema })

@@ -12,8 +12,8 @@ describe('nicknameSchema', () => {
 	})
 
 	it.each([
-		['empty', '', 'Informe um apelido.'],
-		['only spaces', '     ', 'Informe um apelido.'],
+		['empty', '', 'Informe um nickname.'],
+		['only spaces', '     ', 'Informe um nickname.'],
 		['1 character', 'a', /pelo menos 2/],
 		// O trim vem ANTES do mínimo: 1 letra cercada de espaços continua sendo 1 letra.
 		['1 letter padded with spaces', '  a  ', /pelo menos 2/],

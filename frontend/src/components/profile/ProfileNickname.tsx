@@ -20,15 +20,15 @@ interface ProfileNicknameProps {
 }
 
 const SAVE_ERROR_MESSAGES: Record<NicknameErrorCode, string> = {
-	INVALID: 'O servidor recusou esse apelido. Use de 2 a 30 caracteres.',
+	INVALID: 'O servidor recusou esse nickname. Use de 2 a 30 caracteres.',
 	NETWORK:
 		'Sem conexão com o servidor. Verifique a internet e tente novamente.',
-	SESSION_EXPIRED: 'Sua sessão expirou. Entre de novo para trocar o apelido.',
+	SESSION_EXPIRED: 'Sua sessão expirou. Entre de novo para trocar o nickname.',
 	RATE_LIMITED:
 		'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.',
 	SERVER_ERROR:
-		'O servidor falhou ao salvar o apelido. Tente novamente em instantes.',
-	SAVE_FAILED: 'Não foi possível salvar o apelido. Tente novamente.',
+		'O servidor falhou ao salvar o nickname. Tente novamente em instantes.',
+	SAVE_FAILED: 'Não foi possível salvar o nickname. Tente novamente.',
 }
 
 // Título do perfil (o nome/apelido) com o lápis que o transforma num campo. Enter salva, Esc cancela
