@@ -17,6 +17,7 @@
 
 	/* --- Structure ------------------------------------------- */
 	--color-rule: oklch(30% 0.01 295);
+	--color-rule-hover: oklch(38% 0.012 295);
 	/* Borda de CAMPOS (input, botão outline, combobox): é o único sinal de que ali se interage,
 	   então precisa de 3:1 contra o fundo e contra o painel (WCAG 1.4.11). O `rule` é só divisor. */
 	--color-control: oklch(50% 0.01 295);
@@ -86,6 +87,7 @@
 	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 	--dur-micro: 120ms;
 	--dur-short: 220ms;
+	--dur-medium: 300ms;
 	--dur-long: 420ms;
 
 	/* --- Mapeamento das Variáveis de Sistema do Shadcn (Tailwind v4) --- */
@@ -147,22 +149,42 @@
 .fade-in {
 	animation: fade-in var(--dur-long) var(--ease-out);
 }
-/* Hover de card: dois sinais, não três. Em fundo escuro a elevação vem da
-   luminosidade (paper-3), então não há sombra. O lift fica no Link (.card-link)
-   e não no article, para o anel de foco acompanhar o card quando ele sobe. */
-.card-link {
-	transition: transform var(--dur-short) var(--ease-out);
-}
-.card-link:hover {
-	transform: translateY(-2px);
-}
+/* Hover de card, suave e sem mover o card. Em fundo escuro a elevação vem da luminosidade
+   (paper-3) e da borda, então não há sombra. Nada se desloca: um `translateY` fazia o card
+   "fugir" do cursor na borda de baixo (tremor), e o coração (irmão do link, fora do transform)
+   ficava 2px fora do lugar. A arte dá a resposta: um zoom leve, recortado pelo `overflow-hidden`
+   dela. O hover só vale com mouse (`hover: hover`), para não grudar no toque; o foco por teclado
+   tem o mesmo efeito. */
 .card-hover {
-	transition: background-color var(--dur-short) var(--ease-out);
+	transition:
+		background-color var(--dur-medium) var(--ease-out),
+		border-color var(--dur-medium) var(--ease-out);
 }
-.card-hover:hover,
-.card-link:hover .card-hover,
+.card-art {
+	transition: transform var(--dur-long) var(--ease-out);
+}
 .card-link:focus-visible .card-hover {
 	background-color: var(--color-paper-3);
+	border-color: var(--color-rule-hover);
+}
+.card-link:focus-visible .card-art {
+	transform: scale(1.04);
+}
+@media (hover: hover) {
+	.card-hover:hover,
+	.card-link:hover .card-hover {
+		background-color: var(--color-paper-3);
+		border-color: var(--color-rule-hover);
+	}
+	.card-link:hover .card-art {
+		transform: scale(1.04);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.card-link:hover .card-art,
+	.card-link:focus-visible .card-art {
+		transform: none;
+	}
 }
 /* Menus flutuantes (dropdown da conta, filtros, ordenação, busca de coleção): entram e SAEM com
    animação. Para a saída funcionar, o Radix só desmonta o menu quando esta animação termina

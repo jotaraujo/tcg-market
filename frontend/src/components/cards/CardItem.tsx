@@ -51,7 +51,7 @@ const CardItem = ({
 					<img
 						src={imageUrl}
 						alt=''
-						className='rounded-md w-full h-full object-cover'
+						className='card-art rounded-md w-full h-full object-cover'
 						loading={priority ? 'eager' : 'lazy'}
 						fetchPriority={priority ? 'high' : 'auto'}
 						decoding='async'
