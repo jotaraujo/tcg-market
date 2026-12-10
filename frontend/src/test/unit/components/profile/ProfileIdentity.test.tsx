@@ -175,6 +175,7 @@ describe('ProfileIdentity', () => {
 		it.each([
 			['INVALID_TYPE', /jpg ou png/i],
 			['TOO_LARGE', /8 mb/i],
+			['CROP_FAILED', /processar a imagem/i],
 			['NETWORK', /sem conexão/i],
 			['SESSION_EXPIRED', /sessão expirou/i],
 			['FORBIDDEN', /sem permissão/i],

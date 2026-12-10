@@ -32,6 +32,7 @@ interface ProfileIdentityProps {
 const AVATAR_ERROR_MESSAGES: Record<AvatarErrorCode, string> = {
 	INVALID_TYPE: 'Use uma imagem JPG ou PNG.',
 	TOO_LARGE: 'A imagem pode ter no máximo 8 MB.',
+	CROP_FAILED: 'Não foi possível processar a imagem. Tente outra foto.',
 	NETWORK:
 		'Sem conexão com o servidor. Verifique a internet e tente novamente.',
 	SESSION_EXPIRED: 'Sua sessão expirou. Entre de novo para trocar a foto.',

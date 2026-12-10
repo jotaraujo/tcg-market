@@ -15,6 +15,7 @@ const EXTENSION_BY_TYPE: Record<string, string> = {
 export type AvatarErrorCode =
 	| 'INVALID_TYPE'
 	| 'TOO_LARGE'
+	| 'CROP_FAILED'
 	| 'NETWORK'
 	| 'SESSION_EXPIRED'
 	| 'FORBIDDEN'
