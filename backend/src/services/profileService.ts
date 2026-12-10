@@ -20,6 +20,19 @@ export function ensureProfile(identity: AuthIdentity): Promise<Profile> {
 }
 
 /**
+ * Troca o apelido (`Profile.name`). Mesmo `upsert` da foto: quem edita o apelido antes de abrir o
+ * perfil pela primeira vez ainda não tem linha, e ela é criada já com o apelido escolhido.
+ * O nome já deve ter sido validado e aparado pelo chamador (ver `nicknameSchema`).
+ */
+export function setName(identity: AuthIdentity, name: string): Promise<Profile> {
+	return prisma.profile.upsert({
+		where: { id: identity.userId },
+		create: { id: identity.userId, name },
+		update: { name },
+	})
+}
+
+/**
  * Grava a URL da foto de perfil. `upsert` único: se o Profile ainda não existe (quem envia a foto
  * antes de abrir o perfil), ele é criado já com a foto, sem corrida entre SELECT e INSERT.
  * A URL já deve ter sido validada pelo chamador (ver `createAvatarUrlSchema`).

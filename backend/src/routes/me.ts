@@ -5,7 +5,8 @@ import { sendError } from '../http/errors'
 import { prisma } from '../lib/prisma'
 import { getIdentity } from '../middleware/requireAuth'
 import { createAvatarUrlSchema } from '../schemas/avatar'
-import { ensureProfile, setAvatarUrl } from '../services/profileService'
+import { nicknameSchema } from '../schemas/nickname'
+import { ensureProfile, setAvatarUrl, setName } from '../services/profileService'
 
 /**
  * Rotas de /api/me. Montadas atrás do `requireAuth` (ver app.ts).
@@ -35,6 +36,21 @@ export function createMeRouter({ supabaseUrl }: Pick<AppConfig, 'supabaseUrl'>) 
 
 	router.patch('/', async (req, res, next) => {
 		const identity = getIdentity(res)
+
+		// Dois pedidos distintos, nunca juntos: trocar o apelido ({ name }) ou a foto ({ avatarUrl }).
+		// `strict` recusa campo extra: nada além do apelido é gravável por este caminho.
+		if (req.body && typeof req.body === 'object' && 'name' in req.body) {
+			const parsedName = z.object({ name: nicknameSchema }).strict().safeParse(req.body)
+			if (!parsedName.success) {
+				return sendError(res, 400, 'INVALID_INPUT', 'Apelido inválido: use de 2 a 30 caracteres, sem quebras de linha.')
+			}
+			try {
+				const profile = await setName(identity, parsedName.data.name)
+				return res.json({ id: profile.id, name: profile.name })
+			} catch (error) {
+				return next(error)
+			}
+		}
 
 		// Sem a URL do Supabase não há como saber o que é uma foto válida: recusar tudo é o lado seguro.
 		if (!supabaseUrl) {
