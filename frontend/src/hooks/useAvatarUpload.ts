@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from '@/lib/api/backend'
 import {
 	AvatarUploadError,
+	classifySaveError,
 	removeAvatarFile,
 	removeOtherAvatars,
 	uploadAvatarFile,
@@ -36,9 +37,10 @@ export function useAvatarUpload() {
 					method: 'PATCH',
 					body: JSON.stringify({ avatarUrl: url }),
 				})
-			} catch {
+			} catch (error) {
+				console.error('[avatar] falha ao gravar a URL no backend:', error)
 				await removeAvatarFile(userId, name)
-				throw new AvatarUploadError('SAVE_FAILED')
+				throw new AvatarUploadError(classifySaveError(error))
 			}
 
 			await removeOtherAvatars(userId, name)

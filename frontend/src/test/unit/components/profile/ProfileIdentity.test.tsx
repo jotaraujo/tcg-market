@@ -175,6 +175,12 @@ describe('ProfileIdentity', () => {
 		it.each([
 			['INVALID_TYPE', /jpg ou png/i],
 			['TOO_LARGE', /8 mb/i],
+			['NETWORK', /sem conexão/i],
+			['SESSION_EXPIRED', /sessão expirou/i],
+			['FORBIDDEN', /sem permissão/i],
+			['STORAGE_UNAVAILABLE', /armazenamento de fotos não está disponível/i],
+			['RATE_LIMITED', /aguarde um minuto/i],
+			['SERVER_ERROR', /servidor falhou/i],
 			['UPLOAD_FAILED', /não foi possível enviar/i],
 			['SAVE_FAILED', /não foi possível salvar/i],
 		] as const)('should explain the %s error', (code, message) => {

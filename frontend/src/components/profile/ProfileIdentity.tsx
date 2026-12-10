@@ -32,6 +32,17 @@ interface ProfileIdentityProps {
 const AVATAR_ERROR_MESSAGES: Record<AvatarErrorCode, string> = {
 	INVALID_TYPE: 'Use uma imagem JPG ou PNG.',
 	TOO_LARGE: 'A imagem pode ter no máximo 8 MB.',
+	NETWORK:
+		'Sem conexão com o servidor. Verifique a internet e tente novamente.',
+	SESSION_EXPIRED: 'Sua sessão expirou. Entre de novo para trocar a foto.',
+	FORBIDDEN:
+		'Sem permissão para enviar esta foto. Saia, entre de novo e tente outra vez.',
+	STORAGE_UNAVAILABLE:
+		'O armazenamento de fotos não está disponível no momento.',
+	RATE_LIMITED:
+		'Muitas tentativas seguidas. Aguarde um minuto e tente de novo.',
+	SERVER_ERROR:
+		'O servidor falhou ao processar a foto. Tente novamente em instantes.',
 	UPLOAD_FAILED: 'Não foi possível enviar a foto. Tente novamente.',
 	SAVE_FAILED: 'Não foi possível salvar a foto. Tente novamente.',
 }

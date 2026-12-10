@@ -138,9 +138,10 @@ describe('useAvatarUpload', () => {
 	})
 
 	it('should not call the backend when the storage upload fails', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
 		storageBucketMock.upload.mockResolvedValue({
 			data: null,
-			error: { message: 'bucket not found' },
+			error: Object.assign(new Error('Bucket not found'), { status: 404 }),
 		})
 		let patched = false
 		server.use(
@@ -158,13 +159,14 @@ describe('useAvatarUpload', () => {
 		})
 
 		await waitFor(() =>
-			expect(result.current.error?.code).toBe('UPLOAD_FAILED'),
+			expect(result.current.error?.code).toBe('STORAGE_UNAVAILABLE'),
 		)
 		expect(patched).toBe(false)
 		expect(queryClient.getQueryData(['me', 'u1'])).toEqual(meFixture)
 	})
 
 	it('should undo the upload and keep the old photo when the backend refuses', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
 		server.use(
 			http.patch('*/api/me', () =>
 				HttpResponse.json(
@@ -199,5 +201,41 @@ describe('useAvatarUpload', () => {
 			...meFixture,
 			avatarUrl: 'https://old',
 		})
+	})
+
+	it.each([
+		[429, 'RATE_LIMITED'],
+		[503, 'SERVER_ERROR'],
+	])('should report a %i from the backend as %s and undo the upload', async (status, code) => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		server.use(
+			http.patch('*/api/me', () =>
+				HttpResponse.json({ error: { code: 'X', message: 'x' } }, { status }),
+			),
+		)
+		const { wrapper } = setup()
+		const { result } = renderHook(() => useAvatarUpload(), { wrapper })
+
+		await act(async () => {
+			await result.current.mutateAsync(png()).catch(() => {})
+		})
+
+		await waitFor(() => expect(result.current.error?.code).toBe(code))
+		expect(storageBucketMock.remove).toHaveBeenCalledWith([
+			'u1/1733850000000.png',
+		])
+	})
+
+	it('should report NETWORK when the backend cannot be reached', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {})
+		server.use(http.patch('*/api/me', () => HttpResponse.error()))
+		const { wrapper } = setup()
+		const { result } = renderHook(() => useAvatarUpload(), { wrapper })
+
+		await act(async () => {
+			await result.current.mutateAsync(png()).catch(() => {})
+		})
+
+		await waitFor(() => expect(result.current.error?.code).toBe('NETWORK'))
 	})
 })

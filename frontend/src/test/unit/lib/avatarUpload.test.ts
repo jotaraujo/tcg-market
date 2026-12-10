@@ -1,6 +1,9 @@
+import { ApiError } from '@/lib/api/backend'
 import {
 	AVATAR_MAX_BYTES,
 	AvatarUploadError,
+	classifySaveError,
+	classifyStorageError,
 	removeAvatarFile,
 	removeOtherAvatars,
 	uploadAvatarFile,
@@ -93,18 +96,72 @@ describe('uploadAvatarFile', () => {
 	})
 
 	it('should throw UPLOAD_FAILED when the storage refuses the file', async () => {
+		const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+		const storageError = Object.assign(new Error('Bucket not found'), {
+			status: 404,
+		})
 		storageBucketMock.upload.mockResolvedValue({
 			data: null,
-			error: { message: 'new row violates row-level security policy' },
+			error: storageError,
 		})
 
 		await expect(uploadAvatarFile('u1', fileOf('image/png'))).rejects.toEqual(
 			expect.objectContaining({
 				name: 'AvatarUploadError',
-				code: 'UPLOAD_FAILED',
+				code: 'STORAGE_UNAVAILABLE',
 			}),
 		)
 		expect(storageBucketMock.getPublicUrl).not.toHaveBeenCalled()
+		// o erro cru vai para o console, para quem precisa depurar
+		expect(log).toHaveBeenCalledWith(expect.any(String), storageError)
+	})
+})
+
+describe('classifyStorageError', () => {
+	const apiError = (status: number, message: string) =>
+		Object.assign(new Error(message), { status })
+
+	it.each([
+		[401, 'jwt expired', 'SESSION_EXPIRED'],
+		[403, 'new row violates row-level security policy', 'FORBIDDEN'],
+		[400, 'new row violates row-level security policy', 'FORBIDDEN'],
+		[404, 'Bucket not found', 'STORAGE_UNAVAILABLE'],
+		[400, 'Bucket not found', 'STORAGE_UNAVAILABLE'],
+		[413, 'The object exceeded the maximum allowed size', 'TOO_LARGE'],
+		[415, 'mime type image/gif is not supported', 'INVALID_TYPE'],
+		[400, 'mime type image/gif is not supported', 'INVALID_TYPE'],
+		[429, 'Too many requests', 'RATE_LIMITED'],
+		[500, 'Internal error', 'SERVER_ERROR'],
+		[503, 'Unavailable', 'SERVER_ERROR'],
+		[409, 'The resource already exists', 'UPLOAD_FAILED'],
+		[400, 'qualquer outra coisa', 'UPLOAD_FAILED'],
+	])('should map status %i "%s" to %s', (status, message, code) => {
+		expect(classifyStorageError(apiError(status, message))).toBe(code)
+	})
+
+	it.each([
+		['a network failure (no HTTP status)', new TypeError('Failed to fetch')],
+		['an unknown error shape', { message: 'x' }],
+		['null', null],
+	])('should treat %s as NETWORK', (_name, error) => {
+		expect(classifyStorageError(error)).toBe('NETWORK')
+	})
+})
+
+describe('classifySaveError', () => {
+	it.each([
+		[401, 'SESSION_EXPIRED'],
+		[429, 'RATE_LIMITED'],
+		[500, 'SERVER_ERROR'],
+		[503, 'SERVER_ERROR'],
+		[400, 'SAVE_FAILED'],
+		[404, 'SAVE_FAILED'],
+	])('should map an API %i to %s', (status, code) => {
+		expect(classifySaveError(new ApiError(status, 'X', 'x'))).toBe(code)
+	})
+
+	it('should treat a non-API error (fetch failed) as NETWORK', () => {
+		expect(classifySaveError(new TypeError('Failed to fetch'))).toBe('NETWORK')
 	})
 })
 
