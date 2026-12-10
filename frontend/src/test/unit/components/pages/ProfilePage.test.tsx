@@ -19,6 +19,17 @@ vi.mock('@/lib/supabase', async () => {
 	return supabaseModule
 })
 
+// O recorte de verdade usa canvas e imagem, que o jsdom não tem: testado à parte (cropAvatar).
+vi.mock('react-easy-crop', async () => {
+	const { easyCropModule } = await import('@/test/mocks/easyCrop')
+	return easyCropModule
+})
+vi.mock('@/lib/cropAvatar', () => ({
+	cropAvatar: vi.fn(async () => {
+		return new File(['y'], 'avatar.jpg', { type: 'image/jpeg' })
+	}),
+}))
+
 const pathnameOf = (router: ReturnType<typeof renderApp>['router']) =>
 	router.state.location.pathname
 
@@ -238,7 +249,12 @@ describe('ProfilePage photo upload', () => {
 			{ applyAccept: false },
 		)
 
-	it('should send the chosen photo, save it in the backend and confirm', async () => {
+	beforeEach(() => {
+		URL.createObjectURL = vi.fn(() => 'blob:foto')
+		URL.revokeObjectURL = vi.fn()
+	})
+
+	it('should crop the chosen photo in a dialog, save it in the backend and confirm', async () => {
 		let saved: unknown
 		server.use(
 			http.patch('*/api/me', async ({ request }) => {
@@ -253,11 +269,44 @@ describe('ProfilePage photo upload', () => {
 		})
 
 		await pickFile(picture())
+		// Escolher o arquivo NÃO envia: primeiro abre o diálogo de enquadramento.
+		expect(
+			await screen.findByRole('dialog', { name: /ajustar foto/i }),
+		).toBeInTheDocument()
+		expect(saved).toBeUndefined()
+
+		await userEvent.click(screen.getByRole('button', { name: /enquadrar/i }))
+		await userEvent.click(screen.getByRole('button', { name: /salvar foto/i }))
 
 		expect(await screen.findByText(/foto atualizada/i)).toBeInTheDocument()
 		expect(saved).toEqual({
-			avatarUrl: expect.stringMatching(/\/avatars\/u1\/\d+\.png$/),
+			avatarUrl: expect.stringMatching(/\/avatars\/u1\/\d+\.jpg$/),
 		})
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+	})
+
+	it('should send nothing when the user cancels the crop dialog', async () => {
+		let patched = false
+		server.use(
+			http.patch('*/api/me', () => {
+				patched = true
+				return HttpResponse.json({})
+			}),
+		)
+		renderApp('/profile')
+		await screen.findByRole('heading', {
+			level: 1,
+			name: meFixture.name as string,
+		})
+
+		await pickFile(picture())
+		await userEvent.click(
+			await screen.findByRole('button', { name: /cancelar/i }),
+		)
+
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+		expect(patched).toBe(false)
+		expect(screen.queryByText(/foto atualizada/i)).not.toBeInTheDocument()
 	})
 
 	it('should refuse a file that is not JPG or PNG without calling the backend', async () => {
@@ -277,6 +326,7 @@ describe('ProfilePage photo upload', () => {
 		await pickFile(picture('image/gif'))
 
 		expect(await screen.findByRole('alert')).toHaveTextContent(/jpg ou png/i)
+		expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 		expect(patched).toBe(false)
 	})
 })

@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import AvatarCropDialog from '@/components/profile/AvatarCropDialog'
 import ProfileFavorites from '@/components/profile/ProfileFavorites'
 import ProfileIdentity from '@/components/profile/ProfileIdentity'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
-import { useAvatarUpload } from '@/hooks/useAvatarUpload'
+import { useAvatarChange } from '@/hooks/useAvatarChange'
 import { useAvatarUrl } from '@/hooks/useAvatarUrl'
 import { useMe } from '@/hooks/useMe'
 
@@ -11,7 +12,7 @@ const ProfilePage = () => {
 	const { user, signOut } = useAuth()
 	const me = useMe()
 	const avatarUrl = useAvatarUrl()
-	const avatarUpload = useAvatarUpload()
+	const avatar = useAvatarChange()
 	const [signOutFailed, setSignOutFailed] = useState(false)
 	const [signingOut, setSigningOut] = useState(false)
 
@@ -47,10 +48,10 @@ const ProfilePage = () => {
 						signingOut={signingOut}
 						signOutFailed={signOutFailed}
 						avatarUrl={avatarUrl}
-						onAvatarSelect={(file) => avatarUpload.mutate(file)}
-						avatarUploading={avatarUpload.isPending}
-						avatarError={avatarUpload.error?.code ?? null}
-						avatarUpdated={avatarUpload.isSuccess}
+						onAvatarSelect={avatar.select}
+						avatarUploading={avatar.uploading}
+						avatarError={avatar.error}
+						avatarUpdated={avatar.updated}
 					>
 						{me.isError && (
 							<div className='flex flex-col items-start gap-sm'>
@@ -73,6 +74,11 @@ const ProfilePage = () => {
 					<ProfileFavorites />
 				</div>
 			</div>
+			<AvatarCropDialog
+				file={avatar.pending}
+				onCancel={avatar.cancel}
+				onConfirm={avatar.confirm}
+			/>
 		</section>
 	)
 }
