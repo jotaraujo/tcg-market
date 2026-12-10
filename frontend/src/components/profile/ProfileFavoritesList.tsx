@@ -34,7 +34,7 @@ const ProfileFavoritesList = ({ cards, rate }: ProfileFavoritesListProps) => (
 			Favoritos
 		</h2>
 
-		<div className='scrollbar-hide lg:-m-1 lg:h-0 lg:min-h-[25rem] lg:grow lg:overflow-y-auto lg:p-1'>
+		<div className='scrollbar-hide lg:-m-1 lg:h-0 lg:min-h-8xl lg:grow lg:overflow-y-auto lg:p-1'>
 			<ul className={FAVORITES_LIST_CLASSES}>
 				{cards.map((card, index) => (
 					<CardTile

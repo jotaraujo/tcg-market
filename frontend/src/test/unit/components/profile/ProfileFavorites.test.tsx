@@ -110,7 +110,7 @@ describe('ProfileFavorites (na página de perfil)', () => {
 		expect(scroller).toHaveClass('lg:h-0', 'lg:grow', 'lg:overflow-y-auto')
 		expect(scroller?.className).not.toMatch(/(^|\s)overflow-y-auto/)
 		// A área tem a altura de uma carta inteira, para ela não aparecer cortada; e sem barra.
-		expect(scroller).toHaveClass('lg:min-h-[25rem]', 'scrollbar-hide')
+		expect(scroller).toHaveClass('lg:min-h-8xl', 'scrollbar-hide')
 	})
 
 	// Celular/tablet: as cartas ficam lado a lado numa fileira que rola na horizontal até a
