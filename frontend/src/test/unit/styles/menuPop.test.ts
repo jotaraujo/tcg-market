@@ -16,39 +16,39 @@ const rule = (selector: string) => {
 	return css.slice(start, css.indexOf('}', start) + 1)
 }
 
-describe('dropdown-pop animation', () => {
+describe('menu-pop animation', () => {
 	it('should animate when the menu opens', () => {
-		expect(css).toContain('@keyframes dropdown-pop-in')
-		expect(rule('.dropdown-pop[data-state="open"]')).toMatch(
-			/animation:\s*dropdown-pop-in\b/,
+		expect(css).toContain('@keyframes menu-pop-in')
+		expect(rule('.menu-pop[data-state="open"]')).toMatch(
+			/animation:\s*menu-pop-in\b/,
 		)
 	})
 
 	it('should animate when the menu closes, so Radix waits before removing it', () => {
-		expect(css).toContain('@keyframes dropdown-pop-out')
-		expect(rule('.dropdown-pop[data-state="closed"]')).toMatch(
-			/animation:\s*dropdown-pop-out\b/,
+		expect(css).toContain('@keyframes menu-pop-out')
+		expect(rule('.menu-pop[data-state="closed"]')).toMatch(
+			/animation:\s*menu-pop-out\b/,
 		)
 	})
 
 	it('should keep the final frame of the exit, so the menu does not flash back before it unmounts', () => {
-		expect(rule('.dropdown-pop[data-state="closed"]')).toMatch(/\bforwards\b/)
+		expect(rule('.menu-pop[data-state="closed"]')).toMatch(/\bforwards\b/)
 	})
 
 	it('should leave faster than it enters', () => {
-		expect(rule('.dropdown-pop[data-state="open"]')).toContain('--dur-short')
-		expect(rule('.dropdown-pop[data-state="closed"]')).toContain('--dur-micro')
+		expect(rule('.menu-pop[data-state="open"]')).toContain('--dur-short')
+		expect(rule('.menu-pop[data-state="closed"]')).toContain('--dur-micro')
 	})
 
 	it('should slide from the side the menu opens on', () => {
-		expect(rule('.dropdown-pop')).toContain('--pop-shift: -4px')
-		expect(rule('.dropdown-pop[data-side="top"]')).toContain('--pop-shift: 4px')
+		expect(rule('.menu-pop')).toContain('--pop-shift: -4px')
+		expect(rule('.menu-pop[data-side="top"]')).toContain('--pop-shift: 4px')
 	})
 
 	it('should use scale/translate, not transform, so Radix positioning is untouched', () => {
 		const keyframes = css.slice(
-			css.indexOf('@keyframes dropdown-pop-in'),
-			css.indexOf('.dropdown-pop[data-state="open"]'),
+			css.indexOf('@keyframes menu-pop-in'),
+			css.indexOf('.menu-pop[data-state="open"]'),
 		)
 		expect(keyframes).toMatch(/\bscale:/)
 		expect(keyframes).toMatch(/\btranslate:/)

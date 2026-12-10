@@ -74,7 +74,7 @@ describe('UserMenu', () => {
 		it('should open with the dropdown animation class (enter and exit)', async () => {
 			await openMenu()
 
-			expect(screen.getByRole('menu')).toHaveClass('dropdown-pop')
+			expect(screen.getByRole('menu')).toHaveClass('menu-pop')
 		})
 
 		it('should not show the sign out option', async () => {

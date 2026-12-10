@@ -41,7 +41,7 @@ function DropdownMenuContent({
 				sideOffset={sideOffset}
 				align={align}
 				className={cn(
-					'dropdown-pop z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-card border border-rule bg-popover p-1 text-popover-foreground shadow-menu data-[state=closed]:overflow-hidden',
+					'menu-pop z-50 max-h-(--radix-dropdown-menu-content-available-height) w-(--radix-dropdown-menu-trigger-width) min-w-32 origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-card border border-rule bg-popover p-1 text-popover-foreground shadow-menu data-[state=closed]:overflow-hidden',
 					className,
 				)}
 				{...props}

@@ -154,46 +154,37 @@
 .card-link:focus-visible .card-hover {
 	background-color: var(--color-paper-3);
 }
-/* Entrada de menus flutuantes: só opacidade e transform, curta. O fechamento
-   é imediato (sem animação de saída, o Radix desmonta na hora). */
-@keyframes menu-pop-in {
-	from {
-		opacity: 0;
-		transform: translateY(-4px);
-	}
-}
-.menu-pop[data-state="open"] {
-	animation: menu-pop-in var(--dur-micro) var(--ease-out);
-}
-/* Dropdown (conta e menu mobile): entra e SAI com animação. Para a saída funcionar, o Radix só
-   desmonta o menu quando esta animação termina (ele lê o `animation-name` do estado "closed").
-   `scale` e `translate` (propriedades próprias, não `transform`) não brigam com o
-   posicionamento do Radix. O deslocamento acompanha o lado em que o menu abre. */
-.dropdown-pop {
+/* Menus flutuantes (dropdown da conta, filtros, ordenação, busca de coleção): entram e SAEM com
+   animação. Para a saída funcionar, o Radix só desmonta o menu quando esta animação termina
+   (ele lê o `animation-name` do estado "closed"). `scale` e `translate` (propriedades próprias,
+   não `transform`) não brigam com o posicionamento do Radix, e o `transform-origin` já vem
+   dele (`origin-(--radix-*-content-transform-origin)`), então o menu cresce a partir do gatilho.
+   O deslocamento acompanha o lado em que o menu abre. */
+.menu-pop {
 	--pop-shift: -4px;
 }
-.dropdown-pop[data-side="top"] {
+.menu-pop[data-side="top"] {
 	--pop-shift: 4px;
 }
-@keyframes dropdown-pop-in {
+@keyframes menu-pop-in {
 	from {
 		opacity: 0;
 		scale: 0.96;
 		translate: 0 var(--pop-shift);
 	}
 }
-@keyframes dropdown-pop-out {
+@keyframes menu-pop-out {
 	to {
 		opacity: 0;
 		scale: 0.96;
 		translate: 0 var(--pop-shift);
 	}
 }
-.dropdown-pop[data-state="open"] {
-	animation: dropdown-pop-in var(--dur-short) var(--ease-out);
+.menu-pop[data-state="open"] {
+	animation: menu-pop-in var(--dur-short) var(--ease-out);
 }
-.dropdown-pop[data-state="closed"] {
-	animation: dropdown-pop-out var(--dur-micro) var(--ease-in) forwards;
+.menu-pop[data-state="closed"] {
+	animation: menu-pop-out var(--dur-micro) var(--ease-in) forwards;
 }
 /* Diálogo: entra com fade e um leve zoom. Usa a propriedade `scale` (não `transform`) para
    não brigar com o translate que centraliza o conteúdo. Fecha na hora, como o menu. */
