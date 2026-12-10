@@ -1,9 +1,17 @@
-import { render, screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { HttpResponse, http } from 'msw'
 import type { ComponentProps } from 'react'
 import UserMenu from '@/components/layout/UserMenu'
 import { useAuthStore } from '@/stores/useAuthStore'
-import { resetSupabaseMock, supabaseMock } from '@/test/mocks/supabase'
+import { meFixture } from '@/test/mocks/fixtures/me'
+import { server } from '@/test/mocks/server'
+import {
+	resetSupabaseMock,
+	sessionOf,
+	supabaseMock,
+} from '@/test/mocks/supabase'
+import { renderWithClient } from '@/test/utils'
 
 // O UserMenu usa o `useAuth`, que chama o Supabase: o cliente real é trocado
 // pelo mock, e o signOut real é exercitado contra ele.
@@ -23,7 +31,7 @@ vi.mock('@tanstack/react-router', () => ({
 // por isso o botão é devolvido daqui, capturado antes do clique.
 const openMenu = async () => {
 	const user = userEvent.setup()
-	render(<UserMenu />)
+	renderWithClient(<UserMenu />)
 	const trigger = screen.getByRole('button', { name: 'Abrir menu da conta' })
 	await user.click(trigger)
 	return { user, trigger }
@@ -74,6 +82,18 @@ describe('UserMenu', () => {
 			expect(trigger).toHaveTextContent('DU')
 		})
 
+		it('should use the first and last name for the initials, like the profile page', async () => {
+			useAuthStore.getState().setAuthenticated({
+				id: 'u1',
+				email: 'joao@example.com',
+				name: 'João Paulo de Araújo',
+			})
+
+			const { trigger } = await openMenu()
+
+			expect(trigger).toHaveTextContent('JA')
+		})
+
 		it('should fall back to the email when the user has no name', async () => {
 			useAuthStore.getState().setAuthenticated({
 				id: 'u1',
@@ -97,6 +117,79 @@ describe('UserMenu', () => {
 			await user.click(screen.getByRole('menuitem', { name: /sair/i }))
 
 			expect(supabaseMock.auth.signOut).toHaveBeenCalledTimes(1)
+		})
+	})
+
+	describe('photo in the header', () => {
+		const UPLOADED = 'https://projeto.supabase.test/storage/avatars/u1/1.png'
+		const GOOGLE = 'https://lh3.googleusercontent.com/a/ana'
+
+		// O Radix só renderiza o <img> depois de a imagem carregar, e o jsdom nunca
+		// dispara esse evento: este Image falso carrega na hora.
+		beforeEach(() => {
+			class LoadedImage extends EventTarget {
+				referrerPolicy = ''
+				crossOrigin = ''
+				complete = false
+				naturalWidth = 0
+				set src(_value: string) {
+					queueMicrotask(() => {
+						this.complete = true
+						this.naturalWidth = 1
+						this.dispatchEvent(new Event('load'))
+					})
+				}
+			}
+			vi.stubGlobal('Image', LoadedImage)
+
+			supabaseMock.auth.getSession.mockResolvedValue({
+				data: { session: sessionOf('u1', 'ana@exemplo.com') },
+				error: null,
+			})
+		})
+
+		afterEach(() => {
+			vi.unstubAllGlobals()
+		})
+
+		const loginWith = (avatarUrl?: string) =>
+			useAuthStore.getState().setAuthenticated({
+				id: 'u1',
+				email: 'ana@exemplo.com',
+				name: 'Ana Souza',
+				avatarUrl,
+			})
+		const photo = () => document.querySelector('img') as HTMLImageElement | null
+
+		it('should show the photo the user uploaded', async () => {
+			loginWith()
+			server.use(
+				http.get('*/api/me', () =>
+					HttpResponse.json({ ...meFixture, avatarUrl: UPLOADED }),
+				),
+			)
+
+			await openMenu()
+
+			await waitFor(() => expect(photo()).toHaveAttribute('src', UPLOADED))
+			expect(photo()).toHaveAttribute('referrerpolicy', 'no-referrer')
+		})
+
+		it('should show the Google photo when nothing was uploaded', async () => {
+			loginWith(GOOGLE)
+
+			await openMenu()
+
+			await waitFor(() => expect(photo()).toHaveAttribute('src', GOOGLE))
+		})
+
+		it('should keep the initials when there is no photo at all', async () => {
+			loginWith()
+
+			const { trigger } = await openMenu()
+
+			expect(trigger).toHaveTextContent('AS')
+			expect(photo()).toBeNull()
 		})
 	})
 })
