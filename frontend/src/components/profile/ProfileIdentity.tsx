@@ -2,7 +2,6 @@ import { BadgeCheck, Camera, Loader2, LogOut } from 'lucide-react'
 import { type ChangeEvent, type ReactNode, useRef } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import Skeleton from '@/components/ui/Skeleton'
 import type { AvatarErrorCode } from '@/lib/avatarUpload'
 import {
 	formatMemberSince,
@@ -10,6 +9,7 @@ import {
 	PROVIDER_LABELS,
 } from '@/lib/profileFormat'
 import type { AuthUser } from '@/types/auth'
+import ProfileNickname from './ProfileNickname'
 
 interface ProfileIdentityProps {
 	user: AuthUser
@@ -25,6 +25,8 @@ interface ProfileIdentityProps {
 	avatarUploading: boolean
 	avatarError: AvatarErrorCode | null
 	avatarUpdated: boolean
+	/** Grava o apelido novo. Sem isso o nome é só leitura (sem o lápis). */
+	onNicknameSave?: (nickname: string) => Promise<void>
 	/** Avisos que pertencem ao cartão (ex.: falha ao carregar o perfil). */
 	children?: ReactNode
 }
@@ -62,6 +64,7 @@ const ProfileIdentity = ({
 	avatarUploading,
 	avatarError,
 	avatarUpdated,
+	onNicknameSave,
 	children,
 }: ProfileIdentityProps) => {
 	const fileInput = useRef<HTMLInputElement>(null)
@@ -130,13 +133,7 @@ const ProfileIdentity = ({
 				/>
 
 				<div className='flex min-w-0 flex-col gap-2xs'>
-					{name === undefined ? (
-						<Skeleton className='h-8 w-48' />
-					) : (
-						<h1 className='wrap-break-word text-xl font-semibold text-ink'>
-							{name ?? 'Nome não informado'}
-						</h1>
-					)}
+					<ProfileNickname name={name} onSave={onNicknameSave} />
 					<p className='truncate text-sm text-ink-2'>{user.email}</p>
 				</div>
 			</div>

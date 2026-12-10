@@ -8,12 +8,14 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAvatarChange } from '@/hooks/useAvatarChange'
 import { useAvatarUrl } from '@/hooks/useAvatarUrl'
 import { useMe } from '@/hooks/useMe'
+import { useUpdateNickname } from '@/hooks/useUpdateNickname'
 
 const ProfilePage = () => {
 	const { user, signOut } = useAuth()
 	const me = useMe()
 	const avatarUrl = useAvatarUrl()
 	const avatar = useAvatarChange()
+	const nickname = useUpdateNickname()
 	const [signOutFailed, setSignOutFailed] = useState(false)
 	const [signingOut, setSigningOut] = useState(false)
 
@@ -56,6 +58,9 @@ const ProfilePage = () => {
 						avatarUploading={avatar.uploading}
 						avatarError={avatar.error}
 						avatarUpdated={avatar.updated}
+						onNicknameSave={async (value) => {
+							await nickname.mutateAsync(value)
+						}}
 					>
 						{me.isError && (
 							<div className='flex flex-col items-start gap-sm'>

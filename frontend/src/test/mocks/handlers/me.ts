@@ -30,7 +30,11 @@ export const meHandlers = [
 				{ status: 401 },
 			)
 		}
-		const { avatarUrl } = (await request.json()) as { avatarUrl: string }
-		return HttpResponse.json({ id: meFixture.id, avatarUrl })
+		const body = (await request.json()) as { avatarUrl?: string; name?: string }
+		// Como o backend: o apelido volta aparado.
+		if (body.name !== undefined) {
+			return HttpResponse.json({ id: meFixture.id, name: body.name.trim() })
+		}
+		return HttpResponse.json({ id: meFixture.id, avatarUrl: body.avatarUrl })
 	}),
 ]

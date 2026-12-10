@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Heart, LogIn, LogOut, User, UserPlus } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
+import { useDisplayName } from '@/hooks/useDisplayName'
 import {
 	DropdownMenuGroup,
 	DropdownMenuItem,
@@ -15,6 +16,7 @@ const itemClass = 'min-h-10 gap-sm px-3 text-sm text-ink cursor-pointer'
 // Precisa ser renderizada dentro de um DropdownMenuContent.
 const AccountMenuItems = () => {
 	const { isAuthenticated, user, signOut } = useAuth()
+	const displayName = useDisplayName()
 
 	const handleSignOut = () => {
 		// Ainda não há feedback visual para falha ao sair; isto só evita uma
@@ -30,11 +32,11 @@ const AccountMenuItems = () => {
 					{/* min-w-0: sem isso um e-mail longo estica o menu em vez de truncar. */}
 					<span className='flex min-w-0 flex-col'>
 						<span className='truncate text-base font-medium text-ink'>
-							{user?.name ?? user?.email}
+							{displayName ?? user?.email}
 						</span>
-						{user?.name && (
+						{displayName && (
 							<span className='truncate text-sm font-normal text-ink-2'>
-								{user.email}
+								{user?.email}
 							</span>
 						)}
 					</span>

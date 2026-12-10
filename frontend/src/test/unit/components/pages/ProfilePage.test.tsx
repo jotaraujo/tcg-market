@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, HttpResponse, http } from 'msw'
 import { resetAuth } from '@/lib/auth'
@@ -56,6 +56,45 @@ describe('ProfilePage', () => {
 		).toBeInTheDocument()
 		expect(screen.getByText('ana@exemplo.com')).toBeInTheDocument()
 		expect(screen.getByRole('button', { name: /^sair$/i })).toBeInTheDocument()
+	})
+
+	it('should let the user change the nickname and show it in the title and in the header menu', async () => {
+		// O backend guarda o apelido: o GET seguinte (o menu da conta monta e refaz a busca) já o devolve.
+		let stored = meFixture.name
+		server.use(
+			http.get('*/api/me', () =>
+				HttpResponse.json({ ...meFixture, name: stored }),
+			),
+			http.patch('*/api/me', async ({ request }) => {
+				stored = ((await request.json()) as { name: string }).name.trim()
+				return HttpResponse.json({ id: meFixture.id, name: stored })
+			}),
+		)
+		const user = userEvent.setup()
+		renderApp('/profile')
+		await screen.findByRole('heading', {
+			level: 1,
+			name: meFixture.name as string,
+		})
+
+		await user.click(screen.getByRole('button', { name: 'Editar apelido' }))
+		const input = screen.getByRole('textbox', { name: 'Apelido' })
+		await user.clear(input)
+		await user.type(input, '  Duelista Ana  {Enter}')
+
+		expect(
+			await screen.findByRole('heading', { level: 1, name: 'Duelista Ana' }),
+		).toBeInTheDocument()
+		expect(screen.getByText('Apelido atualizado.')).toBeInTheDocument()
+		// O mesmo nome no cabeçalho do menu da conta (cache compartilhado, sem novo GET).
+		await user.click(
+			screen.getByRole('button', { name: 'Abrir menu da conta' }),
+		)
+		await screen.findByRole('menu')
+		screen.debug(screen.getByRole('menu'), 3000)
+		expect(
+			within(await screen.findByRole('menu')).getByText('Duelista Ana'),
+		).toBeInTheDocument()
 	})
 
 	it('should show the account details that come from the session', async () => {
