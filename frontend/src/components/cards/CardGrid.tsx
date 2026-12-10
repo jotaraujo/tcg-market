@@ -44,7 +44,7 @@ const CardGrid = ({ filters }: CardGridProps) => {
 	})
 
 	if (isLoading || isPending) {
-		// Sem padding próprio: a página (MarketplacePage) já aplica p-6. Manter o
+		// Sem padding próprio: a página (MarketplacePage) já aplica p-lg. Manter o
 		// mesmo espaçamento do grid carregado evita deslocamento na troca.
 		return (
 			<div
@@ -52,7 +52,7 @@ const CardGrid = ({ filters }: CardGridProps) => {
 				aria-busy='true'
 				aria-label='Carregando cartas'
 			>
-				<div className={`${CARD_GRID_CLASSES} mt-2`}>
+				<div className={`${CARD_GRID_CLASSES} mt-xs`}>
 					{Array.from({ length: SKELETON_COUNT }).map((_, index) => (
 						<CardSkeleton key={index} />
 					))}
@@ -93,7 +93,7 @@ const CardGrid = ({ filters }: CardGridProps) => {
 			className='flex-1 min-h-0 overflow-y-auto'
 			aria-busy={isFetchingNextPage}
 		>
-			<ul className={`${CARD_GRID_CLASSES} mt-2`}>
+			<ul className={`${CARD_GRID_CLASSES} mt-xs`}>
 				{cards.map((card, index) => (
 					<CardTile
 						key={card.id}

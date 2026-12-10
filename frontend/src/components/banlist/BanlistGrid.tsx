@@ -37,7 +37,7 @@ const BanlistCardList = ({ cards, format, rate }: BanlistCardListProps) => {
 
 	return (
 		<div className='flex-1 min-h-0 overflow-y-auto'>
-			<ul className={`${CARD_GRID_CLASSES} mt-2`}>
+			<ul className={`${CARD_GRID_CLASSES} mt-xs`}>
 				{visible.map((card, index) => (
 					<CardTile
 						key={card.id}
@@ -89,7 +89,7 @@ const BanlistGrid = ({
 				aria-busy='true'
 				aria-label='Carregando cartas'
 			>
-				<div className={`${CARD_GRID_CLASSES} mt-2`}>
+				<div className={`${CARD_GRID_CLASSES} mt-xs`}>
 					{Array.from({ length: SKELETON_COUNT }).map((_, index) => (
 						<CardSkeleton key={index} />
 					))}

@@ -9,7 +9,7 @@ interface ErrorStateProps {
 
 const ErrorState = ({ message, onRetry, isRetrying }: ErrorStateProps) => {
 	return (
-		<div className='flex flex-col items-center justify-center p-6 text-center gap-4 min-h-[50dvh]'>
+		<div className='flex flex-col items-center justify-center p-lg text-center gap-md min-h-[50dvh]'>
 			<AlertCircle size={48} className='text-destructive' />
 
 			<p className='text-xl font-medium text-foreground'>{message}</p>
@@ -18,7 +18,7 @@ const ErrorState = ({ message, onRetry, isRetrying }: ErrorStateProps) => {
 				<Button
 					disabled={isRetrying}
 					onClick={onRetry}
-					className='gap-2 p-6 cursor-pointer'
+					className='gap-xs p-lg cursor-pointer'
 				>
 					{isRetrying ? (
 						<>

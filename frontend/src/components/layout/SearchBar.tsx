@@ -113,7 +113,7 @@ const SearchBar = ({ ref, className }: SearchBarProps) => {
 		<div className='relative flex max-w-256 flex-1'>
 			<label
 				className={cn(
-					'flex flex-1 items-center gap-2 rounded-full bg-transparent px-4 py-2 text-muted-foreground cursor-pointer',
+					'flex flex-1 items-center gap-xs rounded-full bg-transparent px-md py-xs text-muted-foreground cursor-pointer',
 					className,
 				)}
 			>
@@ -140,7 +140,7 @@ const SearchBar = ({ ref, className }: SearchBarProps) => {
 					onBlur={closeList}
 					onKeyDown={handleKeyDown}
 					placeholder='Buscar cartas...'
-					className='w-full rounded-full bg-input text-sm text-text placeholder:text-text-muted outline-none focus-visible:ring-1 ring-accent transition-all duration-200 [&::-webkit-search-cancel-button]:appearance-none'
+					className='w-full rounded-full bg-input text-sm text-text placeholder:text-text-muted outline-none focus-visible:ring-1 ring-accent transition-shadow duration-(--dur-short) ease-(--ease-out) [&::-webkit-search-cancel-button]:appearance-none'
 				/>
 			</label>
 
