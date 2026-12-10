@@ -1,5 +1,6 @@
 import type { Session, User } from '@supabase/supabase-js'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useSearchHistoryStore } from '@/stores/useSearchHistoryStore'
 import type { AuthProvider, AuthRouterContext, AuthUser } from '@/types/auth'
 import { queryClient } from './queryClient'
 import { safeRedirectPath } from './redirect'
@@ -88,7 +89,12 @@ export function initAuth(): Promise<void> {
 		// O callback é síncrono de propósito: chamar outro método do supabase.auth
 		// com await aqui dentro causa deadlock.
 		const { data } = supabase.auth.onAuthStateChange((event, session) => {
-			if (event === 'SIGNED_OUT') queryClient.clear()
+			if (event === 'SIGNED_OUT') {
+				queryClient.clear()
+				// As buscas ficam no navegador, não na conta: sem isto a próxima pessoa que usar
+				// este aparelho veria o histórico de quem acabou de sair.
+				useSearchHistoryStore.getState().clear()
+			}
 			mirrorSession(session)
 		})
 		unsubscribe = () => data.subscription.unsubscribe()

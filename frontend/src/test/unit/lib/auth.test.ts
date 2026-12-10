@@ -1,6 +1,7 @@
 import { initAuth, resetAuth, signInWithEmail, whenAuthReady } from '@/lib/auth'
 import { queryClient } from '@/lib/queryClient'
 import { useAuthStore } from '@/stores/useAuthStore'
+import { useSearchHistoryStore } from '@/stores/useSearchHistoryStore'
 import {
 	emitAuthEvent,
 	resetSupabaseMock,
@@ -69,7 +70,9 @@ describe('initAuth', () => {
 	})
 
 	describe('account details mirrored from the session', () => {
-		const signInWith = async (patch: (user: ReturnType<typeof sessionOf>['user']) => void) => {
+		const signInWith = async (
+			patch: (user: ReturnType<typeof sessionOf>['user']) => void,
+		) => {
 			await initAuth()
 			const session = sessionOf('u1', 'a@b.co')
 			patch(session.user)
@@ -152,6 +155,18 @@ describe('initAuth', () => {
 			})
 			expect(verified?.emailVerified).toBe(true)
 		})
+	})
+
+	it('should clear the search history on SIGNED_OUT, so the next person on this device does not see it', async () => {
+		supabaseMock.auth.getSession.mockResolvedValue({
+			data: { session: sessionOf('u1', 'a@b.co') },
+		})
+		await initAuth()
+		useSearchHistoryStore.setState({ terms: ['Exodia', 'Blue-Eyes'] })
+
+		emitAuthEvent('SIGNED_OUT', null)
+
+		expect(useSearchHistoryStore.getState().terms).toEqual([])
 	})
 
 	it('should clear the store and the query cache on SIGNED_OUT', async () => {
