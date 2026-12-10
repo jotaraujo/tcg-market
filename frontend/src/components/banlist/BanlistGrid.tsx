@@ -59,7 +59,7 @@ const BanlistCardList = ({ cards, format, rate }: BanlistCardListProps) => {
 					className='h-xs'
 				/>
 			)}
-			<p role='status' className='py-5xl text-center text-sm text-ink-3'>
+			<p role='status' className='py-5xl text-center text-prose text-ink-3'>
 				{!hasMore && `Fim da lista · ${cards.length} cartas`}
 			</p>
 		</div>
@@ -116,7 +116,7 @@ const BanlistGrid = ({
 				<p className='text-base font-medium text-ink'>
 					Nenhuma carta encontrada.
 				</p>
-				<p className='text-sm text-text-foreground'>
+				<p className='text-prose text-text-foreground'>
 					Tente outro filtro ou limpe a busca.
 				</p>
 			</div>

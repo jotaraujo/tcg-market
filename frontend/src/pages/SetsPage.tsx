@@ -89,7 +89,7 @@ const SetsPage = ({ selectedName, onSelectSet }: SetsPageProps) => {
 						<p className='text-base font-medium text-ink'>
 							Coleção não encontrada
 						</p>
-						<p className='text-sm text-ink-2'>
+						<p className='text-prose text-ink-2'>
 							Não existe uma coleção chamada “{selectedName}”.
 						</p>
 						<button

@@ -53,7 +53,7 @@ const VerifyEmailPage = ({ email }: VerifyEmailPageProps) => {
 				<h1 className='text-2xl font-semibold text-ink'>
 					Verifique seu e-mail
 				</h1>
-				<p className='text-sm text-ink-2'>
+				<p className='text-prose text-ink-2'>
 					{email ? (
 						<>
 							Enviamos um link de confirmação para{' '}
@@ -80,7 +80,7 @@ const VerifyEmailPage = ({ email }: VerifyEmailPageProps) => {
 							: 'Reenviar e-mail'}
 					</Button>
 					{feedback && (
-						<p role='status' className='text-sm text-ink-2'>
+						<p role='status' className='text-prose text-ink-2'>
 							{feedback}
 						</p>
 					)}

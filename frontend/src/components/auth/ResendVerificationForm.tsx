@@ -51,12 +51,12 @@ const ResendVerificationForm = () => {
 				className='h-10'
 			/>
 			{error && (
-				<p id='resend-email-error' className='text-sm text-destructive'>
+				<p id='resend-email-error' className='text-prose text-destructive'>
 					{error}
 				</p>
 			)}
 			{message && (
-				<p role='status' className='text-sm text-ink-2'>
+				<p role='status' className='text-prose text-ink-2'>
 					{message}
 				</p>
 			)}

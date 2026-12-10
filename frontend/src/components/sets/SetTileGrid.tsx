@@ -36,7 +36,7 @@ const SetTileGrid = ({ sets, title, onSelect }: SetTileGridProps) => {
 			    ele ainda está visível. Sem isso, um lote que não empurra o sentinel
 			    para fora da tela deixaria o scroll travado. */}
 			{hasMore && <div key={visible.length} ref={sentinelRef} />}
-			<p role='status' className='py-xl text-center text-sm text-ink-3'>
+			<p role='status' className='py-xl text-center text-prose text-ink-3'>
 				{hasMore
 					? ''
 					: `Fim da lista · ${sets.length} ${sets.length === 1 ? 'coleção' : 'coleções'}`}

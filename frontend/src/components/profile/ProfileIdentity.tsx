@@ -142,17 +142,17 @@ const ProfileIdentity = ({
 			</div>
 
 			{avatarError && (
-				<p role='alert' className='text-sm text-destructive'>
+				<p role='alert' className='text-prose text-destructive'>
 					{AVATAR_ERROR_MESSAGES[avatarError]}
 				</p>
 			)}
 			{avatarUploading && (
-				<p role='status' className='text-sm text-ink-2'>
+				<p role='status' className='text-prose text-ink-2'>
 					Enviando foto…
 				</p>
 			)}
 			{avatarUpdated && !avatarUploading && !avatarError && (
-				<p role='status' className='text-sm text-success'>
+				<p role='status' className='text-prose text-success'>
 					Foto atualizada.
 				</p>
 			)}
@@ -186,7 +186,7 @@ const ProfileIdentity = ({
 					Sair
 				</Button>
 				{signOutFailed && (
-					<p role='alert' className='text-sm text-destructive'>
+					<p role='alert' className='text-prose text-destructive'>
 						Não foi possível sair agora. Tente novamente.
 					</p>
 				)}

@@ -56,7 +56,7 @@ const ProfilePage = () => {
 					>
 						{me.isError && (
 							<div className='flex flex-col items-start gap-sm'>
-								<p className='text-sm text-ink'>
+								<p className='text-prose text-ink'>
 									Não foi possível carregar seu perfil.
 								</p>
 								<Button

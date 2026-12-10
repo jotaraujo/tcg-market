@@ -57,7 +57,7 @@ const AuthCallbackPage = ({ redirect }: AuthCallbackPageProps) => {
 					<h1 className='text-2xl font-semibold text-ink'>
 						{isExpired ? 'Link expirado' : 'Não foi possível confirmar'}
 					</h1>
-					<p className='text-sm text-ink-2'>
+					<p className='text-prose text-ink-2'>
 						O link de confirmação expirou, já foi usado ou é inválido. Informe
 						seu e-mail para receber um novo.
 					</p>
@@ -74,7 +74,7 @@ const AuthCallbackPage = ({ redirect }: AuthCallbackPageProps) => {
 					<h1 className='text-2xl font-semibold text-ink'>
 						Não foi possível entrar automaticamente
 					</h1>
-					<p className='text-sm text-ink-2'>
+					<p className='text-prose text-ink-2'>
 						Se você abriu o link em outro navegador ou dispositivo, seu e-mail
 						pode já estar confirmado. Tente entrar com a sua senha.
 					</p>

@@ -55,7 +55,7 @@ const ProfileFavorites = () => {
 				<p className='text-base font-medium text-ink'>
 					Nenhuma carta favoritada ainda.
 				</p>
-				<p className='text-sm text-ink-2'>
+				<p className='text-prose text-ink-2'>
 					Toque no coração de uma carta para guardá-la aqui.
 				</p>
 				<Link
@@ -86,7 +86,7 @@ const ProfileFavorites = () => {
 	if (cards.data.length === 0) {
 		// Há ids, mas a YGOPRODECK não conhece nenhum deles.
 		return (
-			<p className='py-3xl text-center text-sm text-ink-2'>
+			<p className='py-3xl text-center text-prose text-ink-2'>
 				Não encontramos os dados das suas cartas favoritadas.
 			</p>
 		)

@@ -81,7 +81,7 @@ const CardGrid = ({ filters }: CardGridProps) => {
 				<p className='text-base font-medium text-ink'>
 					Nenhuma carta encontrada.
 				</p>
-				<p className='text-sm text-text-foreground'>
+				<p className='text-prose text-text-foreground'>
 					Tente outro nome ou limpe a busca.
 				</p>
 			</div>
@@ -115,7 +115,7 @@ const CardGrid = ({ filters }: CardGridProps) => {
 			{hasNextPage && <div ref={sentinelRef} className='h-xs' />}
 
 			{/* Região viva: anuncia o carregamento e o fim da lista */}
-			<p role='status' className='py-5xl text-center text-sm text-ink-3'>
+			<p role='status' className='py-5xl text-center text-prose text-ink-3'>
 				{isFetchingNextPage && 'Carregando mais cartas…'}
 				{!hasNextPage && `Fim da lista · ${cards.length} cartas`}
 			</p>

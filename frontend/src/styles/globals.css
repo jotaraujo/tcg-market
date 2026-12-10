@@ -13,14 +13,14 @@
 	/* --- Text (Ink) ------------------------------------------ */
 	--color-ink: oklch(94% 0.008 295);
 	--color-ink-2: oklch(72% 0.01 295);
-	--color-ink-3: oklch(56% 0.01 295);
+	--color-ink-3: oklch(62% 0.01 295);
 
 	/* --- Structure ------------------------------------------- */
 	--color-rule: oklch(30% 0.01 295);
 	/* Borda de CAMPOS (input, botão outline, combobox): é o único sinal de que ali se interage,
 	   então precisa de 3:1 contra o fundo e contra o painel (WCAG 1.4.11). O `rule` é só divisor. */
 	--color-control: oklch(50% 0.01 295);
-	--color-subtle: oklch(56% 0.01 295);
+	--color-subtle: oklch(62% 0.01 295);
 
 	/* --- Accent  --------------------------------------------- */
 	--color-brand: oklch(55% 0.2 295);
@@ -42,6 +42,9 @@
 	--text-xs: 0.64rem;
 	--text-sm: 0.8rem;
 	--text-base: 1rem;
+	/* Frases (subtítulos, mensagens de erro, estados vazios). O `--text-sm` de 12,8px fica para
+	   rótulos e metadados; texto corrido abaixo de 14px cansa a leitura no fundo escuro. */
+	--text-prose: 0.875rem;
 	--text-md: 1.25rem;
 	--text-lg: 1.5625rem;
 	--text-xl: 1.9531rem;

@@ -27,7 +27,7 @@ const Field = ({ id, label, error, ...inputProps }: FieldProps) => (
 			{...inputProps}
 		/>
 		{error && (
-			<p id={`${id}-error`} className='text-sm text-destructive'>
+			<p id={`${id}-error`} className='text-prose text-destructive'>
 				{error}
 			</p>
 		)}
@@ -89,7 +89,7 @@ const SignUpForm = () => {
 			/>
 
 			{submitError && (
-				<p role='alert' className='text-sm text-destructive'>
+				<p role='alert' className='text-prose text-destructive'>
 					{submitError}
 				</p>
 			)}

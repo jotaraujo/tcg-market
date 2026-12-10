@@ -95,7 +95,7 @@ const LoginForm = ({ redirect }: LoginFormProps) => {
 
 			{problem && (
 				<div className='flex flex-col gap-xs'>
-					<p role='alert' className='text-sm text-destructive'>
+					<p role='alert' className='text-prose text-destructive'>
 						{PROBLEM_MESSAGES[problem.kind]}
 					</p>
 					{problem.kind === 'unconfirmed' && (
@@ -109,7 +109,7 @@ const LoginForm = ({ redirect }: LoginFormProps) => {
 						</Button>
 					)}
 					{resendMessage && (
-						<p role='status' className='text-sm text-ink-2'>
+						<p role='status' className='text-prose text-ink-2'>
 							{resendMessage}
 						</p>
 					)}

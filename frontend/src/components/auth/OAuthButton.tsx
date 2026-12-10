@@ -41,7 +41,7 @@ const OAuthButton = ({ redirect }: OAuthButtonProps) => {
 				{pending ? 'Abrindo Google...' : 'Continuar com Google'}
 			</Button>
 			{failed && (
-				<p role='alert' className='text-sm text-destructive'>
+				<p role='alert' className='text-prose text-destructive'>
 					Não foi possível entrar com o Google agora. Tente novamente em
 					instantes.
 				</p>

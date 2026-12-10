@@ -20,7 +20,7 @@ const FormField = ({ id, label, error, ...inputProps }: FormFieldProps) => {
 				{...inputProps}
 			/>
 			{error && (
-				<p id={`${id}-error`} className='text-sm text-destructive'>
+				<p id={`${id}-error`} className='text-prose text-destructive'>
 					{error}
 				</p>
 			)}

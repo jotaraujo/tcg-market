@@ -54,6 +54,27 @@ describe('contrast of the design tokens', () => {
 		expect(contrast('control', surface)).toBeGreaterThanOrEqual(3)
 	})
 
+	// WCAG 1.4.3: texto normal precisa de 4,5:1. O `ink-3` (56%) tinha 4,26:1 sobre o fundo.
+	it.each([
+		['ink-3', 'paper'],
+		['ink-3', 'paper-2'],
+		['subtle', 'paper'],
+		['subtle', 'paper-2'],
+		['ink-2', 'paper-3'],
+	])('should keep %s text at 4.5:1 or more on %s', (text, surface) => {
+		expect(contrast(text, surface)).toBeGreaterThanOrEqual(4.5)
+	})
+
+	it('should keep the prose size at 14px or more, above the 12.8px label size', () => {
+		const size = (name: string) =>
+			Number(
+				css.match(new RegExp(String.raw`--text-${name}:\s*([\d.]+)rem`))?.[1],
+			)
+
+		expect(size('prose')).toBeGreaterThanOrEqual(0.875)
+		expect(size('prose')).toBeGreaterThan(size('sm'))
+	})
+
 	it('should still treat the rule token as a quiet divider (below 3:1)', () => {
 		expect(contrast('rule', 'paper')).toBeLessThan(3)
 	})
