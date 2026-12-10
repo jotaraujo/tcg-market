@@ -228,3 +228,55 @@ describe('ProfilePage', () => {
 		expect(pathnameOf(router)).toBe('/profile')
 	})
 })
+
+describe('ProfilePage photo upload', () => {
+	const picture = (type = 'image/png') => new File(['x'], 'foto.png', { type })
+	const pickFile = (file: File) =>
+		userEvent.upload(
+			document.querySelector('input[type="file"]') as HTMLInputElement,
+			file,
+			{ applyAccept: false },
+		)
+
+	it('should send the chosen photo, save it in the backend and confirm', async () => {
+		let saved: unknown
+		server.use(
+			http.patch('*/api/me', async ({ request }) => {
+				saved = await request.json()
+				return HttpResponse.json({ id: 'u1', avatarUrl: 'x' })
+			}),
+		)
+		renderApp('/profile')
+		await screen.findByRole('heading', {
+			level: 1,
+			name: meFixture.name as string,
+		})
+
+		await pickFile(picture())
+
+		expect(await screen.findByText(/foto atualizada/i)).toBeInTheDocument()
+		expect(saved).toEqual({
+			avatarUrl: expect.stringMatching(/\/avatars\/u1\/\d+\.png$/),
+		})
+	})
+
+	it('should refuse a file that is not JPG or PNG without calling the backend', async () => {
+		let patched = false
+		server.use(
+			http.patch('*/api/me', () => {
+				patched = true
+				return HttpResponse.json({})
+			}),
+		)
+		renderApp('/profile')
+		await screen.findByRole('heading', {
+			level: 1,
+			name: meFixture.name as string,
+		})
+
+		await pickFile(picture('image/gif'))
+
+		expect(await screen.findByRole('alert')).toHaveTextContent(/jpg ou png/i)
+		expect(patched).toBe(false)
+	})
+})

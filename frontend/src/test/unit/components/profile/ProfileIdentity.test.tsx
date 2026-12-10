@@ -9,6 +9,7 @@ type Props = Partial<React.ComponentProps<typeof ProfileIdentity>>
 
 const setup = (props: Props = {}) => {
 	const onSignOut = props.onSignOut ?? vi.fn()
+	const onAvatarSelect = props.onAvatarSelect ?? vi.fn()
 	render(
 		<ProfileIdentity
 			user={ana}
@@ -16,10 +17,15 @@ const setup = (props: Props = {}) => {
 			onSignOut={onSignOut}
 			signingOut={false}
 			signOutFailed={false}
+			avatarUrl={null}
+			onAvatarSelect={onAvatarSelect}
+			avatarUploading={false}
+			avatarError={null}
+			avatarUpdated={false}
 			{...props}
 		/>,
 	)
-	return { onSignOut }
+	return { onSignOut, onAvatarSelect }
 }
 
 afterEach(() => {
@@ -89,9 +95,7 @@ describe('ProfileIdentity', () => {
 			}
 			vi.stubGlobal('Image', LoadedImage)
 
-			setup({
-				user: { ...ana, avatarUrl: 'https://lh3.googleusercontent.com/a/ana' },
-			})
+			setup({ avatarUrl: 'https://lh3.googleusercontent.com/a/ana' })
 
 			// alt="" faz da foto algo decorativo (o nome está ao lado), sem papel "img".
 			await waitFor(() => expect(document.querySelector('img')).not.toBeNull())
@@ -104,6 +108,117 @@ describe('ProfileIdentity', () => {
 		})
 	})
 
+	describe('photo upload', () => {
+		const fileInput = () =>
+			document.querySelector('input[type="file"]') as HTMLInputElement
+		const picture = () => new File(['x'], 'foto.png', { type: 'image/png' })
+
+		it('should offer the photo as a button with an accessible name', () => {
+			setup()
+
+			expect(
+				screen.getByRole('button', { name: /alterar foto de perfil/i }),
+			).toBeEnabled()
+		})
+
+		it('should only offer JPG and PNG in the file picker', () => {
+			setup()
+
+			expect(fileInput()).toHaveAttribute('accept', 'image/jpeg,image/png')
+		})
+
+		it('should open the file picker when the photo is clicked', async () => {
+			const click = vi.spyOn(HTMLInputElement.prototype, 'click')
+			const user = userEvent.setup()
+			setup()
+
+			await user.click(
+				screen.getByRole('button', { name: /alterar foto de perfil/i }),
+			)
+
+			expect(click).toHaveBeenCalledTimes(1)
+			click.mockRestore()
+		})
+
+		it('should pass the chosen file to onAvatarSelect', async () => {
+			const user = userEvent.setup()
+			const { onAvatarSelect } = setup()
+			const file = picture()
+
+			await user.upload(fileInput(), file)
+
+			expect(onAvatarSelect).toHaveBeenCalledWith(file)
+		})
+
+		it('should accept the same file again after the first attempt', async () => {
+			const user = userEvent.setup()
+			const { onAvatarSelect } = setup()
+			const file = picture()
+
+			await user.upload(fileInput(), file)
+			await user.upload(fileInput(), file)
+
+			expect(onAvatarSelect).toHaveBeenCalledTimes(2)
+		})
+
+		it('should block a second pick and say so while uploading', () => {
+			setup({ avatarUploading: true })
+
+			const button = screen.getByRole('button', {
+				name: /alterar foto de perfil/i,
+			})
+			expect(button).toBeDisabled()
+			expect(button).toHaveAttribute('aria-busy', 'true')
+			expect(screen.getByRole('status')).toHaveTextContent(/enviando foto/i)
+		})
+
+		it.each([
+			['INVALID_TYPE', /jpg ou png/i],
+			['TOO_LARGE', /8 mb/i],
+			['UPLOAD_FAILED', /não foi possível enviar/i],
+			['SAVE_FAILED', /não foi possível salvar/i],
+		] as const)('should explain the %s error', (code, message) => {
+			setup({ avatarError: code })
+
+			expect(screen.getByRole('alert')).toHaveTextContent(message)
+		})
+
+		it('should confirm when the photo was updated', () => {
+			setup({ avatarUpdated: true })
+
+			expect(screen.getByRole('status')).toHaveTextContent(/foto atualizada/i)
+		})
+
+		it('should not confirm while uploading again or after an error', () => {
+			const { unmount } = render(
+				<ProfileIdentity
+					user={ana}
+					name='Ana Souza'
+					onSignOut={vi.fn()}
+					signingOut={false}
+					signOutFailed={false}
+					avatarUrl={null}
+					onAvatarSelect={vi.fn()}
+					avatarUploading
+					avatarError={null}
+					avatarUpdated
+				/>,
+			)
+			expect(screen.queryByText(/foto atualizada/i)).not.toBeInTheDocument()
+			unmount()
+
+			setup({ avatarUpdated: true, avatarError: 'TOO_LARGE' })
+			expect(screen.queryByText(/foto atualizada/i)).not.toBeInTheDocument()
+		})
+
+		it('should show nothing about the photo when idle', () => {
+			setup()
+
+			expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+			expect(screen.queryByRole('status')).not.toBeInTheDocument()
+		})
+	})
+
 	describe('account details', () => {
 		it('should show the verified badge only when the email is verified', () => {
 			setup({ user: { ...ana, emailVerified: true } })
@@ -111,15 +226,15 @@ describe('ProfileIdentity', () => {
 			expect(screen.getByText(/e-mail verificado/i)).toBeInTheDocument()
 		})
 
-		it.each([[false], [undefined]])(
-			'should not claim the email is verified when emailVerified is %s',
-			(emailVerified) => {
-				// Com um provedor a lista de selos existe: sem ele, o teste passaria por a lista sumir.
-				setup({ user: { ...ana, emailVerified, provider: 'google' } })
+		it.each([
+			[false],
+			[undefined],
+		])('should not claim the email is verified when emailVerified is %s', (emailVerified) => {
+			// Com um provedor a lista de selos existe: sem ele, o teste passaria por a lista sumir.
+			setup({ user: { ...ana, emailVerified, provider: 'google' } })
 
-				expect(screen.queryByText(/e-mail verificado/i)).not.toBeInTheDocument()
-			},
-		)
+			expect(screen.queryByText(/e-mail verificado/i)).not.toBeInTheDocument()
+		})
 
 		it.each([
 			['google', 'Google'],
@@ -130,20 +245,22 @@ describe('ProfileIdentity', () => {
 			expect(screen.getByText(label)).toBeInTheDocument()
 		})
 
-		it.each([[null], [undefined]])(
-			'should not show a sign-in method when the provider is %s',
-			(provider) => {
-				setup({ user: { ...ana, provider } })
+		it.each([
+			[null],
+			[undefined],
+		])('should not show a sign-in method when the provider is %s', (provider) => {
+			setup({ user: { ...ana, provider } })
 
-				expect(screen.queryByText('Google')).not.toBeInTheDocument()
-				expect(screen.queryByText('E-mail e senha')).not.toBeInTheDocument()
-			},
-		)
+			expect(screen.queryByText('Google')).not.toBeInTheDocument()
+			expect(screen.queryByText('E-mail e senha')).not.toBeInTheDocument()
+		})
 
 		it('should show since when the user is a member', () => {
 			setup({ user: { ...ana, createdAt: '2026-03-15T12:00:00Z' } })
 
-			expect(screen.getByText(/membro desde mar\.? de 2026/i)).toBeInTheDocument()
+			expect(
+				screen.getByText(/membro desde mar\.? de 2026/i),
+			).toBeInTheDocument()
 		})
 
 		it('should not show the member-since line without a creation date', () => {

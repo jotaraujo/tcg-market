@@ -3,11 +3,15 @@ import ProfileFavorites from '@/components/profile/ProfileFavorites'
 import ProfileIdentity from '@/components/profile/ProfileIdentity'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
+import { useAvatarUpload } from '@/hooks/useAvatarUpload'
+import { useAvatarUrl } from '@/hooks/useAvatarUrl'
 import { useMe } from '@/hooks/useMe'
 
 const ProfilePage = () => {
 	const { user, signOut } = useAuth()
 	const me = useMe()
+	const avatarUrl = useAvatarUrl()
+	const avatarUpload = useAvatarUpload()
 	const [signOutFailed, setSignOutFailed] = useState(false)
 	const [signingOut, setSigningOut] = useState(false)
 
@@ -42,6 +46,11 @@ const ProfilePage = () => {
 						onSignOut={handleSignOut}
 						signingOut={signingOut}
 						signOutFailed={signOutFailed}
+						avatarUrl={avatarUrl}
+						onAvatarSelect={(file) => avatarUpload.mutate(file)}
+						avatarUploading={avatarUpload.isPending}
+						avatarError={avatarUpload.error?.code ?? null}
+						avatarUpdated={avatarUpload.isSuccess}
 					>
 						{me.isError && (
 							<div className='flex flex-col items-start gap-sm'>
