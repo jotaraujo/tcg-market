@@ -39,7 +39,7 @@ const SetCombobox = ({ sets, value, onSelect }: SetComboboxProps) => {
 					role='combobox'
 					aria-label='Buscar coleção'
 					aria-expanded={open}
-					className='inline-flex h-11 w-full cursor-pointer items-center justify-between gap-xs rounded-pill border border-rule bg-paper-2 px-md text-left text-sm text-ink transition-colors duration-(--dur-short) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:h-10 md:max-w-96'
+					className='inline-flex h-11 w-full cursor-pointer items-center justify-between gap-xs rounded-pill border border-control bg-paper-2 px-md text-left text-sm text-ink transition-colors duration-(--dur-short) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:h-10 md:max-w-96'
 				>
 					<span className={value ? 'truncate' : 'truncate text-ink-2'}>
 						{value?.set_name ?? 'Buscar coleção por nome ou código…'}

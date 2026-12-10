@@ -13,6 +13,9 @@
 
 	/* --- Structure ------------------------------------------- */
 	--color-rule: oklch(30% 0.01 295);
+	/* Borda de CAMPOS (input, botão outline, combobox): é o único sinal de que ali se interage,
+	   então precisa de 3:1 contra o fundo e contra o painel (WCAG 1.4.11). O `rule` é só divisor. */
+	--color-control: oklch(50% 0.01 295);
 	--color-subtle: oklch(56% 0.01 295);
 
 	/* --- Accent  --------------------------------------------- */

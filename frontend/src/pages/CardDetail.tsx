@@ -202,7 +202,7 @@ const CardDetail = () => {
 								>
 									<SelectTrigger
 										id='printing'
-										className='flex h-11 w-full cursor-pointer items-center justify-between gap-sm rounded-input border border-rule bg-paper px-sm text-left text-sm text-ink transition-colors duration-(--dur-short) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-focus data-[state=open]:bg-paper-3'
+										className='flex h-11 w-full cursor-pointer items-center justify-between gap-sm rounded-input border border-control bg-paper px-sm text-left text-sm text-ink transition-colors duration-(--dur-short) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-focus data-[state=open]:bg-paper-3'
 									>
 										<SelectValue
 											placeholder='Escolha uma impressão'
