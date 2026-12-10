@@ -85,28 +85,54 @@ describe('ProfileFavorites (na página de perfil)', () => {
 		])
 	})
 
-	it('should preview only the 6 newest favorites but count the value of all of them', async () => {
+	it('should list every favorite, not only the latest few, and count the value of all of them', async () => {
 		favoritesMock.seed(['1', '2', '4', '5', '6', '7', '8', '9'])
 		renderApp('/profile')
 
 		await screen.findByText(nameOf(1), {}, SLOW)
 
-		expect(previewLinks()).toHaveLength(6)
-		expect(screen.queryByText(nameOf(8))).not.toBeInTheDocument()
-		expect(screen.queryByText(nameOf(9))).not.toBeInTheDocument()
-		// O valor soma as 8, não só as 6 da prévia.
+		expect(previewLinks()).toHaveLength(8)
+		expect(screen.getByText(nameOf(8))).toBeInTheDocument()
+		expect(screen.getByText(nameOf(9))).toBeInTheDocument()
 		expect(screen.getByText(/R\$\s*223,72/)).toBeInTheDocument()
 		expect(screen.getByText(/8 cartas/)).toBeInTheDocument()
 	})
 
-	it('should link to the full favorites page', async () => {
-		favoritesMock.seed(['5'])
+	// Desde `lg` o perfil cabe na tela e só esta lista rola: ela não tem altura própria
+	// (`h-0 grow`), ocupa o que sobra da coluna e rola por dentro (`overflow-y-auto`).
+	it('should scroll the favorites on their own from lg up, and flow with the page below that', async () => {
+		favoritesMock.seed(['5', '6'])
 		renderApp('/profile')
 		await screen.findByText(nameOf(5), {}, SLOW)
 
-		expect(
-			screen.getByRole('link', { name: /ver todos os favoritos/i }),
-		).toHaveAttribute('href', '/favorites')
+		const section = screen.getByRole('region', { name: 'Favoritos' })
+		const scroller = section.querySelector('ul')?.parentElement
+		expect(scroller).toHaveClass('lg:h-0', 'lg:grow', 'lg:overflow-y-auto')
+		expect(scroller?.className).not.toMatch(/(^|\s)overflow-y-auto/)
+		// A área tem a altura de uma carta inteira, para ela não aparecer cortada; e sem barra.
+		expect(scroller).toHaveClass('lg:min-h-[25rem]', 'scrollbar-hide')
+	})
+
+	// Celular/tablet: as cartas ficam lado a lado numa fileira que rola na horizontal até a
+	// última favorita (parando sempre numa carta inteira); desde `lg` viram grade de 4 colunas.
+	it('should lay the favorites out as a horizontal row below lg and as a 4-column grid from lg up', async () => {
+		favoritesMock.seed(['5', '6', '7'])
+		renderApp('/profile')
+		await screen.findByText(nameOf(5), {}, SLOW)
+
+		const list = screen
+			.getByRole('region', { name: 'Favoritos' })
+			.querySelector('ul')
+		expect(list).toHaveClass(
+			'flex',
+			'overflow-x-auto',
+			'snap-x',
+			'scrollbar-hide',
+		)
+		expect(list).toHaveClass('lg:grid', 'lg:grid-cols-4', 'lg:overflow-visible')
+		for (const tile of list?.querySelectorAll('li') ?? []) {
+			expect(tile).toHaveClass('w-44', 'shrink-0', 'snap-start', 'lg:w-auto')
+		}
 	})
 
 	it('should show an empty state, and no value, when there are no favorites', async () => {
@@ -136,7 +162,11 @@ describe('ProfileFavorites (na página de perfil)', () => {
 		renderApp('/profile')
 
 		expect(
-			await screen.findByText(/não encontramos os dados das suas cartas/i, {}, SLOW),
+			await screen.findByText(
+				/não encontramos os dados das suas cartas/i,
+				{},
+				SLOW,
+			),
 		).toBeInTheDocument()
 		expect(screen.queryByText(/valor estimado/i)).not.toBeInTheDocument()
 	})
@@ -152,7 +182,10 @@ describe('ProfileFavorites (na página de perfil)', () => {
 
 	it('should offer a retry when the favorites list fails to load, keeping the identity', async () => {
 		server.use(
-			http.get('*/api/favorites', () => new HttpResponse(null, { status: 500 })),
+			http.get(
+				'*/api/favorites',
+				() => new HttpResponse(null, { status: 500 }),
+			),
 		)
 		renderApp('/profile')
 
@@ -163,9 +196,7 @@ describe('ProfileFavorites (na página de perfil)', () => {
 				SLOW,
 			),
 		).toBeInTheDocument()
-		expect(
-			screen.getByRole('button', { name: /^sair$/i }),
-		).toBeInTheDocument()
+		expect(screen.getByRole('button', { name: /^sair$/i })).toBeInTheDocument()
 	})
 
 	it('should offer a retry when the card API fails, and recover', async () => {
@@ -204,7 +235,9 @@ describe('ProfileFavorites (na página de perfil)', () => {
 
 		// 4,75 * 5 = 23,75
 		// O cartão da prévia também custa R$ 23,75: o total é o do bloco de valor.
-		const value = within(await screen.findByLabelText('Valor dos favoritos', {}, SLOW))
+		const value = within(
+			await screen.findByLabelText('Valor dos favoritos', {}, SLOW),
+		)
 		expect(value.getByText(/R\$\s*23,75/)).toBeInTheDocument()
 	}, 15000)
 

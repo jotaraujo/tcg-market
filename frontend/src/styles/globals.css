@@ -235,6 +235,14 @@
 		mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
 	}
 }
+/* Mesmo fade, mas até < lg (64rem): a fileira de favoritas do perfil rola na horizontal também
+   no tablet. */
+@media (max-width: 63.999rem) {
+	.scroll-fade-x-lg {
+		-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+		mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+	}
+}
 
 @layer base {
 	body {

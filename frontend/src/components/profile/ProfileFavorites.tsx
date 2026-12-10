@@ -5,14 +5,15 @@ import Skeleton from '@/components/ui/Skeleton'
 import { useExchange } from '@/hooks/useExchange'
 import { useFavoriteCards } from '@/hooks/useFavoriteCards'
 import { summarizeFavoritesValue } from '@/lib/portfolio'
-import ProfileFavoritesPreview, {
-	PREVIEW_GRID_CLASSES,
-} from './ProfileFavoritesPreview'
+import ProfileFavoritesList, {
+	FAVORITES_LIST_CLASSES,
+	FAVORITES_TILE_CLASSES,
+} from './ProfileFavoritesList'
 import ProfileValue from './ProfileValue'
 
-const PREVIEW_COUNT = 6
+const SKELETON_COUNT = 6
 
-// Mesmas dimensões do conteúdo (bloco de valor + título + 6 cartas): sem layout shift.
+// Mesmas dimensões do conteúdo (bloco de valor + título + cartas): sem layout shift.
 const ProfileFavoritesSkeleton = () => (
 	<div
 		aria-busy='true'
@@ -22,16 +23,18 @@ const ProfileFavoritesSkeleton = () => (
 		<Skeleton className='h-40 w-full rounded-card' />
 		<div className='flex flex-col gap-md'>
 			<Skeleton className='h-7 w-40' />
-			<div className={PREVIEW_GRID_CLASSES}>
-				{Array.from({ length: PREVIEW_COUNT }).map((_, index) => (
-					<CardSkeleton key={index} />
+			<div className={FAVORITES_LIST_CLASSES}>
+				{Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+					<div key={index} className={FAVORITES_TILE_CLASSES}>
+						<CardSkeleton />
+					</div>
 				))}
 			</div>
 		</div>
 	</div>
 )
 
-// Valor dos favoritos + as últimas cartas. Usa a mesma busca da página de favoritos
+// Valor dos favoritos + todas as cartas. Usa a mesma busca da página de favoritos
 // (mesma queryKey), então não gasta uma chamada a mais.
 const ProfileFavorites = () => {
 	const { favorites, cards, ids } = useFavoriteCards()
@@ -93,14 +96,15 @@ const ProfileFavorites = () => {
 	}
 
 	return (
-		<div className='flex flex-col gap-xl'>
+		// Desde `lg` a coluna ocupa a altura da grade e a lista (que rola sozinha) fica com o que sobra.
+		<div className='flex flex-col gap-xl lg:h-full lg:gap-md'>
 			<ProfileValue
 				value={summarizeFavoritesValue(cards.data)}
 				rate={exchange.data}
 			/>
-			<ProfileFavoritesPreview
+			<ProfileFavoritesList
 				// fetchCardsByIds já devolve na ordem dos ids: o mais recente vem primeiro.
-				cards={cards.data.slice(0, PREVIEW_COUNT)}
+				cards={cards.data}
 				rate={exchange.data}
 			/>
 		</div>

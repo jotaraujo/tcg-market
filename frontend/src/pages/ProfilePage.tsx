@@ -38,10 +38,13 @@ const ProfilePage = () => {
 	const name = me.data?.name ?? user.name ?? (me.isPending ? undefined : null)
 
 	return (
-		<PageContainer className='py-xl'>
+		// Desde `lg` a página preenche o espaço entre o header e o rodapé (`lg:flex-1`) em vez de
+		// crescer com o conteúdo: assim o rodapé aparece sem rolar a página e só a lista de
+		// favoritas rola (ver ProfileFavoritesList).
+		<PageContainer className='flex flex-col py-xl lg:flex-1 lg:py-lg'>
 			{/* min-w-0: sem isso o conteúdo largo de uma coluna estica a grade. */}
-			<div className='grid items-start gap-lg lg:grid-cols-12'>
-				<div className='min-w-0 lg:sticky lg:top-3xl lg:col-span-4'>
+			<div className='grid gap-lg lg:flex-1 lg:grid-cols-12'>
+				<div className='min-w-0 self-start lg:col-span-4'>
 					<ProfileIdentity
 						user={user}
 						name={name}
@@ -71,7 +74,7 @@ const ProfilePage = () => {
 					</ProfileIdentity>
 				</div>
 
-				<div className='min-w-0 lg:col-span-8'>
+				<div className='min-w-0 lg:col-span-8 lg:min-h-0'>
 					<ProfileFavorites />
 				</div>
 			</div>
