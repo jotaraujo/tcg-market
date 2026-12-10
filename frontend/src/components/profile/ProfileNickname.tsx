@@ -103,7 +103,7 @@ const ProfileNickname = ({ name, onSave }: ProfileNicknameProps) => {
 								type='button'
 								variant='ghost'
 								size='icon'
-								aria-label='Editar apelido'
+								aria-label='Editar nickname'
 								onClick={open}
 								className='size-9 cursor-pointer text-ink-2 hover:text-ink'
 							>
@@ -114,7 +114,7 @@ const ProfileNickname = ({ name, onSave }: ProfileNicknameProps) => {
 				</div>
 				{saved && (
 					<p role='status' className='text-prose text-success'>
-						Apelido atualizado.
+						Nickname atualizado.
 					</p>
 				)}
 			</div>
@@ -126,7 +126,7 @@ const ProfileNickname = ({ name, onSave }: ProfileNicknameProps) => {
 	return (
 		<form onSubmit={submit} noValidate className='flex flex-col gap-xs'>
 			<label htmlFor='nickname' className='text-sm font-medium text-ink'>
-				Apelido
+				Nickname
 			</label>
 			<Input
 				id='nickname'

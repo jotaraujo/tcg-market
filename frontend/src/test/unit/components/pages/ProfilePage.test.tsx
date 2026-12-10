@@ -77,15 +77,15 @@ describe('ProfilePage', () => {
 			name: meFixture.name as string,
 		})
 
-		await user.click(screen.getByRole('button', { name: 'Editar apelido' }))
-		const input = screen.getByRole('textbox', { name: 'Apelido' })
+		await user.click(screen.getByRole('button', { name: 'Editar nickname' }))
+		const input = screen.getByRole('textbox', { name: 'Nickname' })
 		await user.clear(input)
 		await user.type(input, '  Duelista Ana  {Enter}')
 
 		expect(
 			await screen.findByRole('heading', { level: 1, name: 'Duelista Ana' }),
 		).toBeInTheDocument()
-		expect(screen.getByText('Apelido atualizado.')).toBeInTheDocument()
+		expect(screen.getByText('Nickname atualizado.')).toBeInTheDocument()
 		// O mesmo nome no cabeçalho do menu da conta (cache compartilhado, sem novo GET).
 		await user.click(
 			screen.getByRole('button', { name: 'Abrir menu da conta' }),

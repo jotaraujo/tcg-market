@@ -13,8 +13,8 @@ const setup = (
 }
 
 const openEditor = async (user: ReturnType<typeof userEvent.setup>) => {
-	await user.click(screen.getByRole('button', { name: 'Editar apelido' }))
-	return screen.getByRole('textbox', { name: 'Apelido' })
+	await user.click(screen.getByRole('button', { name: 'Editar nickname' }))
+	return screen.getByRole('textbox', { name: 'Nickname' })
 }
 
 describe('ProfileNickname', () => {
@@ -25,7 +25,7 @@ describe('ProfileNickname', () => {
 			screen.getByRole('heading', { level: 1, name: 'Ana Souza' }),
 		).toBeInTheDocument()
 		expect(
-			screen.getByRole('button', { name: 'Editar apelido' }),
+			screen.getByRole('button', { name: 'Editar nickname' }),
 		).toBeInTheDocument()
 	})
 
@@ -44,7 +44,7 @@ describe('ProfileNickname', () => {
 
 		expect(screen.queryByRole('heading')).not.toBeInTheDocument()
 		expect(
-			screen.queryByRole('button', { name: 'Editar apelido' }),
+			screen.queryByRole('button', { name: 'Editar nickname' }),
 		).not.toBeInTheDocument()
 		expect(container).not.toBeEmptyDOMElement()
 	})
@@ -53,7 +53,7 @@ describe('ProfileNickname', () => {
 		setup({ onSave: undefined })
 
 		expect(
-			screen.queryByRole('button', { name: 'Editar apelido' }),
+			screen.queryByRole('button', { name: 'Editar nickname' }),
 		).not.toBeInTheDocument()
 	})
 
@@ -82,9 +82,9 @@ describe('ProfileNickname', () => {
 
 		await waitFor(() => expect(onSave).toHaveBeenCalledWith('Ana Duelista'))
 		expect(
-			await screen.findByRole('button', { name: 'Editar apelido' }),
+			await screen.findByRole('button', { name: 'Editar nickname' }),
 		).toBeInTheDocument()
-		expect(screen.getByRole('status')).toHaveTextContent('Apelido atualizado.')
+		expect(screen.getByRole('status')).toHaveTextContent('Nickname atualizado.')
 	})
 
 	it('should save with the Salvar button too', async () => {
@@ -106,7 +106,7 @@ describe('ProfileNickname', () => {
 		await user.keyboard('{Escape}')
 
 		expect(onSave).not.toHaveBeenCalled()
-		const pencil = await screen.findByRole('button', { name: 'Editar apelido' })
+		const pencil = await screen.findByRole('button', { name: 'Editar nickname' })
 		await waitFor(() => expect(pencil).toHaveFocus())
 		expect(
 			screen.getByRole('heading', { level: 1, name: 'Ana Souza' }),
@@ -173,7 +173,7 @@ describe('ProfileNickname', () => {
 		).toBeDisabled()
 		expect(screen.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
 		finish()
-		await screen.findByRole('button', { name: 'Editar apelido' })
+		await screen.findByRole('button', { name: 'Editar nickname' })
 		expect(onSave).toHaveBeenCalledTimes(1)
 	})
 
@@ -194,10 +194,10 @@ describe('ProfileNickname', () => {
 		await user.click(screen.getByRole('button', { name: 'Salvar' }))
 
 		expect(await screen.findByRole('alert')).toHaveTextContent(message)
-		expect(screen.getByRole('textbox', { name: 'Apelido' })).toHaveValue(
+		expect(screen.getByRole('textbox', { name: 'Nickname' })).toHaveValue(
 			'Ana Duelista',
 		)
-		expect(screen.queryByText('Apelido atualizado.')).not.toBeInTheDocument()
+		expect(screen.queryByText('Nickname atualizado.')).not.toBeInTheDocument()
 	})
 
 	it('should let the user retry after a failure', async () => {
@@ -216,7 +216,7 @@ describe('ProfileNickname', () => {
 
 		await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2))
 		expect(
-			await screen.findByRole('button', { name: 'Editar apelido' }),
+			await screen.findByRole('button', { name: 'Editar nickname' }),
 		).toBeInTheDocument()
 	})
 })
