@@ -226,6 +226,15 @@
 .scrollbar-hide::-webkit-scrollbar {
 	display: none;
 }
+/* Linha que rola na horizontal só no celular (< md = 48rem): esmaece a ponta direita para
+   mostrar que há mais itens. A linha precisa de um `padding-right` >= 1.5rem, assim o último
+   item fica inteiro, fora do fade, quando a rolagem chega ao fim. */
+@media (max-width: 47.999rem) {
+	.scroll-fade-x {
+		-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+		mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
+	}
+}
 
 @layer base {
 	body {

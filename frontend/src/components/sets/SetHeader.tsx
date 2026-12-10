@@ -29,17 +29,19 @@ const SetHeader = ({ set, onClear, filters, sort }: SetHeaderProps) => {
 				<div
 					role='group'
 					aria-label='Filtros'
-					className='flex min-w-0 grow flex-wrap items-center gap-xs'
+					// Celular: linha própria, de ponta a ponta, que rola na horizontal (como no Mercado e
+					// na Banlist). O -mx-1/p-1 dá espaço ao anel de foco; o pr-lg ao fade da ponta.
+					className='scrollbar-hide scroll-fade-x -mx-1 flex min-w-0 basis-full grow items-center gap-xs overflow-x-auto p-1 pr-lg md:mx-0 md:basis-auto md:flex-wrap md:overflow-visible md:p-0'
 				>
 					{filters}
 				</div>
 			)}
-			<div className='ml-auto flex shrink-0 items-center gap-sm'>
+			<div className='flex w-full shrink-0 items-center justify-between gap-sm md:ml-auto md:w-auto'>
 				{sort}
 				<button
 					type='button'
 					onClick={onClear}
-					className='inline-flex h-10 cursor-pointer items-center rounded-pill border border-rule bg-paper-2 px-md text-sm text-ink transition-colors duration-(--dur-short) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus'
+					className='inline-flex h-11 cursor-pointer items-center rounded-pill border border-rule bg-paper-2 px-md text-sm text-ink transition-colors duration-(--dur-short) hover:bg-paper-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:h-10'
 				>
 					Trocar coleção
 				</button>

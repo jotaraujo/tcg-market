@@ -60,6 +60,31 @@ describe('SetHeader', () => {
 			expect(follows(sort, change)).toBe(true)
 		})
 
+		// Celular: os filtros ocupam uma linha própria que rola na horizontal (com fade na ponta);
+		// ordenar e "Trocar coleção" vão para a linha de baixo, com alvo de toque de 44px.
+		it('should give the filters their own scrolling row on mobile and wrap them from md up', () => {
+			const { filter } = setup()
+
+			const group = filter.closest('[role=group]')
+			expect(group).toHaveClass(
+				'basis-full',
+				'overflow-x-auto',
+				'scroll-fade-x',
+				'pr-lg',
+			)
+			expect(group).toHaveClass(
+				'md:basis-auto',
+				'md:flex-wrap',
+				'md:overflow-visible',
+			)
+		})
+
+		it('should make "Trocar coleção" a 44px touch target on mobile and 40px from md up', () => {
+			const { change } = setup()
+
+			expect(change).toHaveClass('h-11', 'md:h-10')
+		})
+
 		it('should keep everything in the same header row', () => {
 			const { title, filter, sort, change } = setup()
 			const header = title.closest('header')

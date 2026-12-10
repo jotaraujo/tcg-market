@@ -415,12 +415,13 @@ const FilterBar = ({
 	extraSort,
 	extraFilter,
 }: FilterBarProps) => (
-	// Uma linha só. No celular ela rola na horizontal (o padding dá espaço
-	// para o anel de foco não ser cortado pelo overflow).
+	// Uma linha só. No celular ela rola na horizontal: o padding dá espaço para o
+	// anel de foco não ser cortado pelo overflow e o fade da ponta direita avisa
+	// que há mais pílulas (a ordenação é a última).
 	<div
 		role='group'
 		aria-label='Filtros e ordenação'
-		className='scrollbar-hide -mx-1 -my-1 flex items-center gap-xs overflow-x-auto p-1 md:flex-wrap md:overflow-visible'
+		className='scrollbar-hide scroll-fade-x -mx-1 -my-1 flex items-center gap-xs overflow-x-auto p-1 pr-lg md:flex-wrap md:overflow-visible md:pr-1'
 	>
 		<FilterPills
 			filters={filters}

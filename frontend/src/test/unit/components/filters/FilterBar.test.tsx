@@ -16,6 +16,17 @@ const setup = (filters: SelectableFilters = {}) => {
 }
 
 describe('FilterBar', () => {
+	// Celular: uma linha que rola na horizontal, com a ponta direita esmaecida (`scroll-fade-x`) e
+	// folga à direita para o último item (a ordenação) ficar fora do fade no fim da rolagem.
+	// Desde `md`: volta a quebrar linha, sem rolagem nem fade.
+	it('should be a horizontally scrolling row on mobile that wraps from md up', () => {
+		setup()
+
+		const row = screen.getByRole('group', { name: 'Filtros e ordenação' })
+		expect(row).toHaveClass('overflow-x-auto', 'scroll-fade-x', 'pr-lg')
+		expect(row).toHaveClass('md:flex-wrap', 'md:overflow-visible', 'md:pr-1')
+	})
+
 	it('should render a labelled select for each filter', () => {
 		setup()
 
