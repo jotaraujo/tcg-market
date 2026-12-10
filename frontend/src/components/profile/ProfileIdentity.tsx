@@ -180,7 +180,7 @@ const ProfileIdentity = ({
 					variant='outline'
 					disabled={signingOut}
 					onClick={onSignOut}
-					className='gap-sm'
+					className='gap-sm cursor-pointer'
 				>
 					<LogOut className='size-4' aria-hidden='true' />
 					Sair
