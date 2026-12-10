@@ -31,8 +31,10 @@ const Header = () => {
 	return (
 		<header className='sticky top-md z-50 mx-auto mt-md flex w-[calc(100%-2rem)] max-w-256 items-center justify-between gap-sm rounded-pill border border-rule bg-paper-2/70 px-sm py-xs backdrop-blur-[14px] backdrop-saturate-[1.2] lg:gap-lg lg:px-lg'>
 			<Link to='/' className='flex shrink-0 items-center gap-sm'>
+				{/* Abaixo de 375 px o wordmark não cabe ao lado da lupa e do menu: some, e só a logo
+				    (com o nome acessível do link) fica. */}
 				<img src={logoImg} className='size-10' alt='Logo TCGMarket' />
-				<span className='whitespace-nowrap border-l border-rule px-3 font-display text-lg font-bold text-ink'>
+				<span className='hidden whitespace-nowrap border-l border-rule pl-3 font-display text-lg font-semibold text-ink min-[375px]:inline'>
 					TCG Market
 				</span>
 			</Link>
