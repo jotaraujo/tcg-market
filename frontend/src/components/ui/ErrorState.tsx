@@ -9,7 +9,7 @@ interface ErrorStateProps {
 
 const ErrorState = ({ message, onRetry, isRetrying }: ErrorStateProps) => {
 	return (
-		<div className='flex flex-col items-center justify-center p-6 text-center gap-4 min-h-200'>
+		<div className='flex flex-col items-center justify-center p-6 text-center gap-4 min-h-[50dvh]'>
 			<AlertCircle size={48} className='text-destructive' />
 
 			<p className='text-xl font-medium text-foreground'>{message}</p>
