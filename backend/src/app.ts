@@ -7,7 +7,7 @@ import { errorHandler, sendError } from './http/errors'
 import { verifyTokenWithSupabase } from './lib/supabaseAuth'
 import { createRequireAuth, type VerifyToken } from './middleware/requireAuth'
 import { favoritesRouter } from './routes/favorites'
-import { meRouter } from './routes/me'
+import { createMeRouter } from './routes/me'
 import { proxyService } from './services/proxyService'
 
 type AppDeps = {
@@ -94,7 +94,7 @@ export function createApp({ verifyToken = verifyTokenWithSupabase, config: overr
 	})
 
 	// Rotas autenticadas (Phase 2): a guarda vem antes de qualquer acesso ao banco.
-	app.use('/api/me', requireAuth, meRouter)
+	app.use('/api/me', requireAuth, createMeRouter(config))
 	app.use('/api/favorites', requireAuth, favoritesRouter)
 
 	// Health Check

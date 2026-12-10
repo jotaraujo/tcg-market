@@ -18,3 +18,16 @@ export function ensureProfile(identity: AuthIdentity): Promise<Profile> {
 		update: { id: identity.userId },
 	})
 }
+
+/**
+ * Grava a URL da foto de perfil. `upsert` único: se o Profile ainda não existe (quem envia a foto
+ * antes de abrir o perfil), ele é criado já com a foto, sem corrida entre SELECT e INSERT.
+ * A URL já deve ter sido validada pelo chamador (ver `createAvatarUrlSchema`).
+ */
+export function setAvatarUrl(identity: AuthIdentity, avatarUrl: string): Promise<Profile> {
+	return prisma.profile.upsert({
+		where: { id: identity.userId },
+		create: { id: identity.userId, name: identity.name, avatarUrl },
+		update: { avatarUrl },
+	})
+}

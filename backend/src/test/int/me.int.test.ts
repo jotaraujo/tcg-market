@@ -35,7 +35,7 @@ describe('GET /api/me', () => {
 	it('primeira chamada cria o Profile e devolve favoritesCount 0; a segunda não duplica', async () => {
 		const first = await getMe()
 		expect(first.status).toBe(200)
-		expect(first.body).toEqual({ id: ana.userId, name: 'Ana', favoritesCount: 0 })
+		expect(first.body).toEqual({ id: ana.userId, name: 'Ana', avatarUrl: null, favoritesCount: 0 })
 		expect(await prisma.profile.count()).toBe(1)
 
 		const second = await getMe()

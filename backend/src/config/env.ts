@@ -8,6 +8,8 @@ export type AppConfig = {
 	rateLimitWriteMax: number
 	/** Quantos proxies confiáveis há na frente (para o IP real). Ausente = nenhum. */
 	trustProxyHops?: number
+	/** URL do projeto Supabase: define de qual bucket uma foto de perfil pode vir. */
+	supabaseUrl?: string
 }
 
 function positiveInt(source: NodeJS.ProcessEnv, name: string, fallback: number): number {
@@ -38,5 +40,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
 		trustProxyHops: source.TRUST_PROXY
 			? positiveInt(source, 'TRUST_PROXY', 1)
 			: undefined,
+		supabaseUrl: source.SUPABASE_URL?.trim() || undefined,
 	}
 }
