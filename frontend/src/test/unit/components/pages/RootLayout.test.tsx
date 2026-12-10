@@ -20,6 +20,16 @@ beforeEach(() => {
 })
 
 describe('root layout', () => {
+	// 100vh é a altura com a barra do navegador recolhida: no celular, com ela visível, o fim da
+	// página ficava escondido. O dvh acompanha a área realmente visível.
+	it('should fill the visible screen (dvh), not the 100vh of a collapsed browser bar', async () => {
+		renderApp('/login')
+
+		const shell = (await screen.findByRole('main')).parentElement
+		expect(shell).toHaveClass('h-dvh', 'overflow-hidden')
+		expect(shell).not.toHaveClass('h-screen')
+	})
+
 	it('should end every page with the footer, after the page content', async () => {
 		renderApp('/login')
 

@@ -10,7 +10,9 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function RootLayout() {
 	return (
-		<div className='flex flex-col h-screen overflow-hidden'>
+		// dvh, não vh: no celular o 100vh é a altura com a barra do navegador RECOLHIDA, então com a
+		// barra visível o fim da página (e agora o rodapé) ficava escondido atrás dela.
+		<div className='flex h-dvh flex-col overflow-hidden'>
 			<main className='flex-1 overflow-y-auto scrollbar-hide'>
 				{/* min-h-full + flex-1 no meio: páginas curtas (login) empurram o rodapé para o fim da tela. */}
 				<div className='flex min-h-full flex-col'>
