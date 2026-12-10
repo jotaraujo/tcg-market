@@ -2,6 +2,7 @@ import { useState } from 'react'
 import BanFormatToggle from '@/components/banlist/BanFormatToggle'
 import BanlistGrid from '@/components/banlist/BanlistGrid'
 import FilterBar from '@/components/filters/FilterBar'
+import PageContainer from '@/components/layout/PageContainer'
 import { useSearchTerm } from '@/hooks/useSearchTerm'
 import {
 	BAN_SORT_FIELD,
@@ -31,7 +32,7 @@ const BanlistPage = ({ format, onChangeFormat }: BanlistPageProps) => {
 	const [banOrder, setBanOrder] = useState<SortOrder | undefined>()
 
 	return (
-		<section className='flex flex-col gap-lg w-full p-lg'>
+		<PageContainer className='flex flex-col gap-lg py-lg'>
 			<h1 className='font-display text-2xl font-semibold tracking-tight text-ink'>
 				Banlist
 			</h1>
@@ -67,7 +68,7 @@ const BanlistPage = ({ format, onChangeFormat }: BanlistPageProps) => {
 					banOrder={banOrder}
 				/>
 			</div>
-		</section>
+		</PageContainer>
 	)
 }
 

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import CardSkeleton from '@/components/cards/CardSkeleton'
 import CardTile, { CARD_GRID_CLASSES } from '@/components/cards/CardTile'
+import PageContainer from '@/components/layout/PageContainer'
 import ErrorState from '@/components/ui/ErrorState'
 import { useExchange } from '@/hooks/useExchange'
 import { useFavoriteCards } from '@/hooks/useFavoriteCards'
@@ -86,10 +87,10 @@ const FavoritesPage = () => {
 	}
 
 	return (
-		<section className='mx-auto flex w-full max-w-288 flex-col gap-lg px-md py-xl'>
+		<PageContainer className='flex flex-col gap-lg py-xl'>
 			{header}
 			{content}
-		</section>
+		</PageContainer>
 	)
 }
 

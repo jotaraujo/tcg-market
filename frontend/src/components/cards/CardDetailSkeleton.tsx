@@ -1,3 +1,4 @@
+import PageContainer from '../layout/PageContainer'
 import Skeleton from '../ui/Skeleton'
 
 // Espelha a página de detalhe (CardDetail): link de volta, arte, chips, nome,
@@ -11,10 +12,10 @@ import Skeleton from '../ui/Skeleton'
 // desenha o caso mais comum (monstro, nome de 1 linha, com impressões).
 const CardDetailSkeleton = () => {
 	return (
-		<div
+		<PageContainer
 			role='status'
 			aria-busy='true'
-			className='mx-auto w-full max-w-288 p-lg flex flex-col gap-lg'
+			className='flex flex-col gap-lg py-lg'
 		>
 			<span className='sr-only'>Carregando detalhes da carta...</span>
 
@@ -96,7 +97,7 @@ const CardDetailSkeleton = () => {
 					</div>
 				</div>
 			</div>
-		</div>
+		</PageContainer>
 	)
 }
 

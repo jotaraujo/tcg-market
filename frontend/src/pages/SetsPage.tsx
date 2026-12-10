@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import PageContainer from '@/components/layout/PageContainer'
 import SetCards from '@/components/sets/SetCards'
 import SetCombobox from '@/components/sets/SetCombobox'
 import SetTileGrid, { SET_GRID_CLASSES } from '@/components/sets/SetTileGrid'
@@ -145,12 +146,12 @@ const SetsPage = ({ selectedName, onSelectSet }: SetsPageProps) => {
 	}
 
 	return (
-		<section ref={sectionRef} className='flex flex-col gap-lg w-full p-lg'>
+		<PageContainer ref={sectionRef} className='flex flex-col gap-lg py-lg'>
 			<h1 className='font-display text-2xl font-semibold tracking-tight text-ink'>
 				Coleções
 			</h1>
 			{renderBody()}
-		</section>
+		</PageContainer>
 	)
 }
 

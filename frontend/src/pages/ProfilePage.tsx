@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import PageContainer from '@/components/layout/PageContainer'
 import AvatarCropDialog from '@/components/profile/AvatarCropDialog'
 import ProfileFavorites from '@/components/profile/ProfileFavorites'
 import ProfileIdentity from '@/components/profile/ProfileIdentity'
@@ -37,7 +38,7 @@ const ProfilePage = () => {
 	const name = me.data?.name ?? user.name ?? (me.isPending ? undefined : null)
 
 	return (
-		<section className='mx-auto w-full max-w-288 px-md py-xl'>
+		<PageContainer className='py-xl'>
 			{/* min-w-0: sem isso o conteúdo largo de uma coluna estica a grade. */}
 			<div className='grid items-start gap-lg lg:grid-cols-12'>
 				<div className='min-w-0 lg:sticky lg:top-3xl lg:col-span-4'>
@@ -79,7 +80,7 @@ const ProfilePage = () => {
 				onCancel={avatar.cancel}
 				onConfirm={avatar.confirm}
 			/>
-		</section>
+		</PageContainer>
 	)
 }
 

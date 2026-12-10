@@ -5,6 +5,7 @@ import CardDetailSkeleton from '@/components/cards/CardDetailSkeleton'
 import { PriceHistorySection } from '@/components/chart/PriceHistorySection'
 import { PriceVariationBadge } from '@/components/chart/PriceVariationBadge'
 import FavoriteButton from '@/components/favorites/FavoriteButton'
+import PageContainer from '@/components/layout/PageContainer'
 import ErrorState from '@/components/ui/ErrorState'
 import {
 	Select,
@@ -87,9 +88,7 @@ const CardDetail = () => {
 	const stats = getCardStats(metadata)
 
 	return (
-		<div
-			className={'mx-auto w-full max-w-288 p-lg fade-in flex flex-col gap-lg'}
-		>
+		<PageContainer className='fade-in flex flex-col gap-lg py-lg'>
 			<Link
 				to='/marketplace'
 				className='inline-flex w-fit items-center gap-xs text-sm text-ink-2 transition-colors duration-(--dur-short) hover:text-ink'
@@ -256,7 +255,7 @@ const CardDetail = () => {
 					</section>
 				</div>
 			</div>
-		</div>
+		</PageContainer>
 	)
 }
 
