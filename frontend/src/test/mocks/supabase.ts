@@ -6,7 +6,16 @@ type AuthCallback = (event: AuthChangeEvent, session: Session | null) => void
 // Callback que o código de produção registrou em onAuthStateChange.
 let authCallback: AuthCallback | null = null
 
+// Bucket de Storage falso: `supabase.storage.from('avatars')` devolve sempre este objeto.
+export const storageBucketMock = {
+	upload: vi.fn(),
+	getPublicUrl: vi.fn(),
+	list: vi.fn(),
+	remove: vi.fn(),
+}
+
 export const supabaseMock = {
+	storage: { from: vi.fn() },
 	auth: {
 		getSession: vi.fn(),
 		onAuthStateChange: vi.fn(),
@@ -23,7 +32,19 @@ export const supabaseMock = {
 export const supabaseModule = { supabase: supabaseMock }
 
 function applyDefaults() {
-	const { auth } = supabaseMock
+	const { auth, storage } = supabaseMock
+	storage.from.mockReturnValue(storageBucketMock)
+	storageBucketMock.upload.mockImplementation(async (path: string) => ({
+		data: { path },
+		error: null,
+	}))
+	storageBucketMock.getPublicUrl.mockImplementation((path: string) => ({
+		data: {
+			publicUrl: `https://projeto.supabase.test/storage/v1/object/public/avatars/${path}`,
+		},
+	}))
+	storageBucketMock.list.mockResolvedValue({ data: [], error: null })
+	storageBucketMock.remove.mockResolvedValue({ data: [], error: null })
 	auth.onAuthStateChange.mockImplementation((callback: AuthCallback) => {
 		authCallback = callback
 		return { data: { subscription: { unsubscribe: vi.fn() } } }
@@ -44,6 +65,8 @@ function applyDefaults() {
 export function resetSupabaseMock() {
 	authCallback = null
 	for (const fn of Object.values(supabaseMock.auth)) fn.mockReset()
+	supabaseMock.storage.from.mockReset()
+	for (const fn of Object.values(storageBucketMock)) fn.mockReset()
 	applyDefaults()
 }
 

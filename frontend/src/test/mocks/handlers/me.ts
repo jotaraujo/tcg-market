@@ -18,4 +18,19 @@ export const meHandlers = [
 		}
 		return HttpResponse.json(meFixture)
 	}),
+	http.patch('*/api/me', async ({ request }) => {
+		if (!request.headers.get('authorization')?.startsWith('Bearer ')) {
+			return HttpResponse.json(
+				{
+					error: {
+						code: 'UNAUTHORIZED',
+						message: 'Token ausente ou malformado.',
+					},
+				},
+				{ status: 401 },
+			)
+		}
+		const { avatarUrl } = (await request.json()) as { avatarUrl: string }
+		return HttpResponse.json({ id: meFixture.id, avatarUrl })
+	}),
 ]
