@@ -1,5 +1,6 @@
 import { createRootRouteWithContext, Outlet } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
+import Footer from '@/components/layout/Footer'
 import Header from '@/components/layout/Header'
 import type { RouterContext } from '@/lib/routeGuards'
 
@@ -11,8 +12,14 @@ function RootLayout() {
 	return (
 		<div className='flex flex-col h-screen overflow-hidden'>
 			<main className='flex-1 overflow-y-auto scrollbar-hide'>
-				<Header />
-				<Outlet />
+				{/* min-h-full + flex-1 no meio: páginas curtas (login) empurram o rodapé para o fim da tela. */}
+				<div className='flex min-h-full flex-col'>
+					<Header />
+					<div className='flex-1'>
+						<Outlet />
+					</div>
+					<Footer />
+				</div>
 			</main>
 
 			{process.env.NODE_ENV === 'development' && <TanStackRouterDevtools />}

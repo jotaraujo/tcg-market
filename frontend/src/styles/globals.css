@@ -1,3 +1,7 @@
+/* Hallmark · genre: atmospheric · design-system: docs/DESIGN.md · scope: app
+ * theme: custom (tuned) · vibe: "dark arena · purple electric · gold foil"
+ * nav: N5 floating pill · footer: Ft5 statement · macrostructures: Catalogue (listas) + Split Studio (detalhe)
+ */
 @import "tailwindcss";
 
 @theme {
