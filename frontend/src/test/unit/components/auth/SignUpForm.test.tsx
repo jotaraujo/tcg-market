@@ -10,6 +10,7 @@ vi.mock('@/lib/supabase', async () => {
 
 // Abre /signup com as rotas reais e preenche o formulário.
 const fillSignUp = async (values: {
+	nickname?: string
 	email: string
 	password: string
 	confirmPassword?: string
@@ -17,7 +18,11 @@ const fillSignUp = async (values: {
 	const user = userEvent.setup()
 	renderApp('/signup')
 
-	await user.type(await screen.findByLabelText('E-mail'), values.email)
+	const nickname = values.nickname ?? 'Ana Duelista'
+	const nicknameField = await screen.findByLabelText('Apelido')
+	// user.type não aceita texto vazio: campo em branco é simplesmente não digitar.
+	if (nickname) await user.type(nicknameField, nickname)
+	await user.type(screen.getByLabelText('E-mail'), values.email)
 	await user.type(screen.getByLabelText('Senha'), values.password)
 	await user.type(
 		screen.getByLabelText('Confirmar senha'),
@@ -60,6 +65,35 @@ describe('SignUpForm', () => {
 		expect(supabaseMock.auth.signUp).not.toHaveBeenCalled()
 	})
 
+	it.each([
+		['empty', '', 'Informe um apelido.'],
+		['one letter', 'a', /pelo menos 2/],
+		['too long', 'a'.repeat(31), /no máximo 30/],
+	])('should refuse a %s nickname, say why and not call signUp', async (_name, nickname, message) => {
+		const user = await fillSignUp({
+			nickname,
+			email: 'ana@example.com',
+			password: 'senha-forte-1',
+		})
+
+		await user.click(submitButton())
+
+		const error = await screen.findByText(message)
+		expect(screen.getByLabelText('Apelido')).toHaveAccessibleDescription(
+			error.textContent ?? '',
+		)
+		expect(supabaseMock.auth.signUp).not.toHaveBeenCalled()
+	})
+
+	it('should ask for the nickname first, before the e-mail', async () => {
+		renderApp('/signup')
+
+		const fields = (await screen.findAllByRole('textbox')).map((field) =>
+			field.getAttribute('id'),
+		)
+		expect(fields).toEqual(['nickname', 'email'])
+	})
+
 	it('should disable the button while sending and go to /verify-email with the normalized address', async () => {
 		let finishSignUp: (value: unknown) => void = () => {}
 		supabaseMock.auth.signUp.mockReturnValue(
@@ -79,6 +113,8 @@ describe('SignUpForm', () => {
 			expect.objectContaining({
 				email: 'ana@example.com',
 				password: 'senha-forte-1',
+				// O apelido digitado (aparado) viaja no metadata, para o backend criar o perfil com ele.
+				options: expect.objectContaining({ data: { name: 'Ana Duelista' } }),
 			}),
 		)
 

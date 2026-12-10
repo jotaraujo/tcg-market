@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { nicknameSchema } from './nicknameSchema'
 
 const emailSchema = z
 	.string()
@@ -8,6 +9,8 @@ const emailSchema = z
 
 export const signUpSchema = z
 	.object({
+		// Mesma regra de quem edita o apelido depois, no perfil.
+		nickname: nicknameSchema,
 		email: emailSchema,
 		password: z
 			.string()

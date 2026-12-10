@@ -129,13 +129,19 @@ function callbackUrl(redirectPath?: string): string {
 }
 
 export async function signUpWithEmail({
+	nickname,
 	email,
 	password,
 }: SignUpInput): Promise<void> {
 	const { error } = await supabase.auth.signUp({
 		email,
 		password,
-		options: { emailRedirectTo: callbackUrl() },
+		options: {
+			emailRedirectTo: callbackUrl(),
+			// Vai para o user_metadata; o backend lê `name` e cria o Profile com ele no primeiro
+			// acesso (limpo de novo lá, porque o metadata é editável pelo usuário).
+			data: { name: nickname },
+		},
 	})
 	if (error) throw toAuthFailure(error)
 }

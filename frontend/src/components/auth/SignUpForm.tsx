@@ -64,6 +64,14 @@ const SignUpForm = () => {
 	return (
 		<form onSubmit={onSubmit} noValidate className='flex flex-col gap-md'>
 			<Field
+				id='nickname'
+				label='Nickname'
+				type='text'
+				autoComplete='nickname'
+				error={errors.nickname?.message}
+				{...register('nickname')}
+			/>
+			<Field
 				id='email'
 				label='E-mail'
 				type='email'
