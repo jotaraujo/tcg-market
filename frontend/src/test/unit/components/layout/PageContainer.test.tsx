@@ -21,7 +21,7 @@ describe('PageContainer', () => {
 		)
 
 		const section = screen.getByRole('region', { name: 'Form' })
-		expect(section).toHaveClass('max-w-96')
+		expect(section).toHaveClass('max-w-104')
 		expect(section).not.toHaveClass('max-w-288')
 	})
 

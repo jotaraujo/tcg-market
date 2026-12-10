@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
+import AuthPage from '@/components/auth/AuthPage'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks/useAuth'
 import { getResendRemainingSeconds } from '@/lib/resendCooldown'
@@ -48,7 +49,7 @@ const VerifyEmailPage = ({ email }: VerifyEmailPageProps) => {
 	}
 
 	return (
-		<section className='flex flex-col mx-auto w-full max-w-96 gap-lg px-md py-xl'>
+		<AuthPage>
 			<header className='flex flex-col gap-xs'>
 				<h1 className='text-2xl font-semibold text-ink'>
 					Verifique seu e-mail
@@ -90,7 +91,7 @@ const VerifyEmailPage = ({ email }: VerifyEmailPageProps) => {
 			<Link to='/signup' className='text-sm text-ink-2 underline'>
 				Usar outro e-mail
 			</Link>
-		</section>
+		</AuthPage>
 	)
 }
 

@@ -1,5 +1,6 @@
 import { Link, useLocation, useRouter } from '@tanstack/react-router'
 import { useEffect, useMemo, useState } from 'react'
+import AuthPage from '@/components/auth/AuthPage'
 import ResendVerificationForm from '@/components/auth/ResendVerificationForm'
 import LoadingState from '@/components/ui/LoadingState'
 import { whenAuthReady } from '@/lib/auth'
@@ -52,7 +53,7 @@ const AuthCallbackPage = ({ redirect }: AuthCallbackPageProps) => {
 	if (callbackError) {
 		const isExpired = callbackError.code === 'otp_expired'
 		return (
-			<section className='mx-auto flex w-full max-w-96 flex-col gap-lg px-md py-xl'>
+			<AuthPage>
 				<header className='flex flex-col gap-xs'>
 					<h1 className='text-2xl font-semibold text-ink'>
 						{isExpired ? 'Link expirado' : 'Não foi possível confirmar'}
@@ -63,13 +64,13 @@ const AuthCallbackPage = ({ redirect }: AuthCallbackPageProps) => {
 					</p>
 				</header>
 				<ResendVerificationForm />
-			</section>
+			</AuthPage>
 		)
 	}
 
 	if (sessionMissing) {
 		return (
-			<section className='mx-auto flex w-full max-w-96 flex-col gap-lg px-md py-xl'>
+			<AuthPage>
 				<header className='flex flex-col gap-xs'>
 					<h1 className='text-2xl font-semibold text-ink'>
 						Não foi possível entrar automaticamente
@@ -82,7 +83,7 @@ const AuthCallbackPage = ({ redirect }: AuthCallbackPageProps) => {
 				<Link to='/login' className='text-sm text-ink underline'>
 					Ir para o login
 				</Link>
-			</section>
+			</AuthPage>
 		)
 	}
 

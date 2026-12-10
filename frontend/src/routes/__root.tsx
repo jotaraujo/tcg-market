@@ -17,7 +17,8 @@ function RootLayout() {
 				{/* min-h-full + flex-1 no meio: páginas curtas (login) empurram o rodapé para o fim da tela. */}
 				<div className='flex min-h-full flex-col'>
 					<Header />
-					<div className='flex-1'>
+					{/* flex-col: as páginas de formulário se centralizam na vertical com `my-auto`. */}
+					<div className='flex flex-1 flex-col'>
 						<Outlet />
 					</div>
 					<Footer />

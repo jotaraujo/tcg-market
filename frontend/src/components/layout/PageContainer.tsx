@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 // Só a largura e o respiro lateral são daqui. O vertical (`py-*`) fica com cada página: o
 // `tailwind-merge` não reconhece os tokens próprios (`py-lg`, `py-xl`) como conflitantes, então
 // um default aqui não poderia ser sobrescrito de forma confiável.
-const WIDTHS = { wide: 'max-w-288', narrow: 'max-w-96' } as const
+const WIDTHS = { wide: 'max-w-288', narrow: 'max-w-104' } as const
 
 interface PageContainerProps extends ComponentProps<'section'> {
 	width?: keyof typeof WIDTHS

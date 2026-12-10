@@ -41,5 +41,11 @@ describe('root layout', () => {
 				Node.DOCUMENT_POSITION_FOLLOWING,
 		).toBeTruthy()
 		expect(footer.closest('main')).not.toBeNull()
+		// O miolo é uma coluna flex que cresce: é o que permite `my-auto` centralizar o formulário.
+		expect(footer.previousElementSibling).toHaveClass(
+			'flex',
+			'flex-1',
+			'flex-col',
+		)
 	})
 })

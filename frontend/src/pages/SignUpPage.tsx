@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router'
+import AuthPage from '@/components/auth/AuthPage'
 import OAuthButton from '@/components/auth/OAuthButton'
 import SignUpForm from '@/components/auth/SignUpForm'
 
 const SignUpPage = () => {
 	return (
-		<section className='flex flex-col mx-auto w-full max-w-96 gap-lg px-md py-xl'>
+		<AuthPage>
 			<header className='flex flex-col gap-xs'>
 				<h1 className='text-2xl font-semibold text-ink'>Criar conta</h1>
 				<p className='text-prose text-ink-2'>
@@ -28,7 +29,7 @@ const SignUpPage = () => {
 					Entrar
 				</Link>
 			</p>
-		</section>
+		</AuthPage>
 	)
 }
 
