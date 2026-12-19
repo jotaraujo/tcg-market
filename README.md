@@ -14,6 +14,8 @@
 
 [**Acessar o app**](https://tcg-market-six.vercel.app) · [Funcionalidades](#funcionalidades) · [Arquitetura](#arquitetura) · [Rodando localmente](#rodando-localmente) · [Deploy](#deploy)
 
+<img src=".github/assets/preview.jpg" alt="Página Mercado do TCG Market: barra de navegação, filtros e grade de cartas de Yu-Gi-Oh! com preços em reais" width="900" />
+
 </div>
 
 ---
